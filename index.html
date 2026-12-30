@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Loup-garou à un téléphone</title>
+<meta name="claude:search" content="Application de jeu de loup-garou en français, à jouer entre amis avec un seul téléphone qui circule. Le meneur choisit les cartes, chacun s'inscrit avec un pseudo et une photo, découvre son rôle en secret, puis l'appli guide les nuits, les votes et la revanche. Une partie peut être une supercherie sans aucun loup, à démasquer. Personnages médiévaux illustrés, village sous une grande lune. Jeu de rôles cachés, jeu de société, party game, werewolf, mafia.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2a0f1c;--pan:#401a2b;--ink:#f6e7cf;--mut:#d3afa4;--acc:#d63a28;--on:#fff;--line:#6b3347}
+body.day{color-scheme:light;--bg:#f3c08f;--pan:#fadcbb;--ink:#2a0f1c;--mut:#683630;--acc:#a82318;--line:#cf9264}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;transition:background .5s;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Grenze Gotisch",Georgia,serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,11vw,52px)}h2{font-size:34px}h3{font-size:24px}p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;background:var(--pan);padding:8px 14px;cursor:pointer;font-weight:700;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.go{background:var(--acc);color:var(--on);font-size:19px;min-height:54px;width:100%}
+.ghost{background:none;box-shadow:inset 0 0 0 1.5px var(--line)}
+.mut{color:var(--mut)}.sm{font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{min-height:100%;display:flex;flex-direction:column}
+.home{position:relative;flex:1;min-height:100dvh;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.home>svg{position:absolute;inset:0;width:100%;height:100%}
+.home header,.home nav{position:relative;width:min(100%,520px);margin:0 auto;padding:28px 20px}
+.home header p{margin-top:8px;font-size:18px;max-width:17em}
+.home nav{display:grid;gap:10px;padding-bottom:26px}
+.home nav .ghost{background:#2a0f1ccc}
+</style>
+<div id="app"><div class="home" id="scene">
+<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0f1c"/><stop offset="1" stop-color="#7a2230"/></linearGradient>
+<linearGradient id="mo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbeed6"/><stop offset="1" stop-color="#eec79a"/></linearGradient></defs>
+<rect width="400" height="800" fill="url(#sk)"/>
+<g fill="#f6e7cf"><circle cx="40" cy="210" r="1.6"/><circle cx="350" cy="190" r="2"/><circle cx="80" cy="300" r="1.4"/><circle cx="372" cy="300" r="1.5"/><circle cx="24" cy="400" r="1.8"/><circle cx="300" cy="60" r="1.5"/></g>
+<circle cx="215" cy="355" r="138" fill="url(#mo)"/><g fill="#dcae83"><circle cx="265" cy="300" r="20"/><circle cx="170" cy="400" r="13"/><circle cx="290" cy="380" r="9"/><circle cx="180" cy="280" r="8"/></g>
+<path d="M0 520Q60 470 120 500T250 480T400 505V800H0Z" fill="#6a1f30"/>
+<path d="M0 560L18 500L36 560L52 485L72 560L92 510L108 560H300L318 505L334 560L352 480L374 560L390 510L400 560V800H0Z" fill="#4e182a"/>
+<path d="M120 600Q170 520 262 528Q330 535 400 610V800H100Z" fill="#30101f"/>
+<path d="M196 532C196 500 204 478 222 462C228 452 230 440 226 428L240 396L238 412L252 384L256 402C260 412 256 424 252 432C262 458 268 484 264 508C276 512 288 508 296 494C300 512 288 528 262 532Z" fill="#1c0912"/>
+<path d="M252 384L256 402C260 412 256 424 252 432C262 458 268 484 264 508L259 508C262 480 254 456 245 434C250 420 251 404 252 384Z" fill="#7a2f3a"/>
+<path d="M0 620H400V800H0Z" fill="#1f0b15"/>
+<g><path d="M20 640V600L52 566L84 600V640Z" fill="#451727"/><path d="M12 604L52 560L92 604L84 608L52 574L20 608Z" fill="#8a2a33"/><rect x="40" y="606" width="12" height="16" fill="#ffd9a0"/><rect x="54" y="606" width="12" height="16" fill="#ffd9a0"/>
+<path d="M102 645V582L124 540L146 582V645Z" fill="#371220"/><path d="M96 586L124 530L152 586Z" fill="#6e2230"/><circle cx="124" cy="596" r="8" fill="#ffd9a0"/>
+<path d="M300 645V606L336 574L372 606V645Z" fill="#451727"/><path d="M292 610L336 568L380 610L372 614L336 582L300 614Z" fill="#8a2a33"/><rect x="328" y="612" width="16" height="18" fill="#ffd9a0"/></g>
+<path d="M0 650Q200 620 400 650V800H0Z" fill="#16070e"/></svg>
+<header><h1>Loup-garou</h1><p>Un seul téléphone, tout le village autour de la table.</p></header>
+<nav id="hn"></nav></div></div>
+<style>
+.top{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;align-items:center;gap:8px;justify-content:space-between;padding:8px 12px;transition:background .5s}
+.top b{font-size:16px;text-align:center}.top button{font-size:15px;padding:6px 12px}
+main{flex:1;width:min(100%,560px);margin:0 auto;padding:10px 16px 24px;display:flex;flex-direction:column;gap:16px}
+.bar{position:sticky;bottom:0;z-index:3;background:var(--bg);width:100%;padding:10px 0 14px;transition:background .5s}
+.bar>div{width:min(100%,560px);margin:0 auto;padding:0 16px;display:grid;gap:8px}
+.row{display:flex;align-items:center;gap:12px}.tog{flex:none}.sp{justify-content:space-between}.wrap{flex-wrap:wrap}.g{flex:1}
+.list{display:grid}.list>*{border-top:1px solid var(--line);padding:10px 0}
+.step{display:flex;align-items:center;gap:4px;flex:none}.step button{width:44px;padding:0;font-size:22px}.step b{width:26px;text-align:center;font-size:20px}
+.art{width:52px;height:52px;border-radius:10px;flex:none;display:block}
+.seg{display:flex;gap:6px;overflow-x:auto}.seg button{flex:1 0 auto}.seg .on,.on.tog{background:var(--ink);color:var(--bg)}
+.duo{display:grid;gap:8px}.duo>div{display:grid;grid-template-columns:minmax(0,.86fr) 10px minmax(0,1.14fr);align-items:center;border-radius:12px}
+.duo i{height:3px;background:var(--line)}.duo button{display:flex;align-items:center;gap:6px;padding:5px;min-height:54px;text-align:left;line-height:1.1;font-size:15px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;width:100%}
+.duo button>*{pointer-events:none}.duo .av,.duo .art{width:36px;height:36px}.duo span{flex:1;overflow-wrap:anywhere}.duo .grip{pointer-events:auto;height:auto;flex:none;width:18px;align-self:stretch;touch-action:none;cursor:grab;background:radial-gradient(circle,var(--mut) 1.7px,transparent 2px) center/8px 9px;opacity:.8}
+.duo .sel{background:var(--acc);color:#fff}.duo .over{box-shadow:0 0 0 3px var(--ink)}.duo .from{opacity:.3}
+.drag{position:fixed;z-index:30;pointer-events:none;margin:0;box-shadow:0 10px 24px #0008;transform:rotate(-2deg) scale(1.04);background:var(--acc)!important;color:#fff}
+.av{border-radius:50%;object-fit:cover;display:block;width:56px;height:56px;flex:none;background:var(--pan)}.av.big{width:148px;height:148px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(min-width:520px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pl{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;line-height:1.15;overflow:hidden;background:var(--pan)}
+.pl span{max-width:100%;overflow:hidden;text-overflow:ellipsis}.pl small{font-weight:500;color:var(--mut);font-size:13px}
+.pl.sel{background:var(--acc);color:#fff}.pl.sel small{color:#fff}.dead{opacity:.5}.dead .av{filter:grayscale(1)}
+.say{font-size:22px;line-height:1.35;font-weight:500;background:var(--pan);border-radius:14px;padding:16px}
+.box{background:var(--pan);border-radius:14px;padding:14px;display:grid;gap:10px}
+.card{border-radius:18px;overflow:hidden;background:var(--c);color:var(--k);display:flex;flex-direction:column;width:100%;max-width:330px;margin:0 auto;text-align:left}
+.card svg{width:100%;display:block}.card div{padding:14px 18px 20px;display:grid;gap:8px}.card h2{font-size:36px}
+.mid{align-items:center;text-align:center;justify-content:center}
+.hold{width:100%;max-width:330px;aspect-ratio:3/4;border-radius:18px;background:#d63a28;color:#fff;padding:0;overflow:hidden;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hold.r{aspect-ratio:auto}.hold *{pointer-events:none}
+.swipe{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin:0 -16px;padding-inline:16px}
+.swipe .card{flex:0 0 min(86%,330px);scroll-snap-align:center;margin:0}
+.sheet{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;display:flex;flex-direction:column}
+input[type=text]{width:100%;height:54px;border-radius:10px;border:2px solid var(--line);background:var(--pan);padding:0 14px;font-size:20px}
+.file{position:relative;display:grid;place-items:center;text-align:center;min-height:48px;border-radius:10px;background:var(--pan);font-weight:700;overflow:hidden;padding:4px 8px}
+.file input{position:absolute;inset:0;opacity:0;font-size:80px;cursor:pointer}.file:focus-within{outline:3px solid var(--ink)}
+.avs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.avs button{padding:4px;border-radius:50%;background:none;aspect-ratio:1;height:auto}.avs .av{width:100%;height:100%}.avs .on{background:var(--ink)}
+#toast{position:fixed;left:16px;right:16px;top:64px;z-index:20;margin:auto;max-width:420px;background:#f6e7cf;color:#2a0f1c;border-radius:10px;padding:12px 16px;text-align:center;font-weight:700}
+#toast:empty{display:none}
+</style>
+<div id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* ---------- Dessins ---------- */
+const eye=(x,y,c='#fff')=>`<circle cx="${x}" cy="${y}" r="4.5" fill="${c}"/><circle cx="${x}" cy="${y}" r="2.4" fill="#1c0912"/>`;
+function head(shape,c,m,ear,ec='#fff'){
+  const E={pointy:`<path d="M20 48L20 10L46 32ZM80 48L80 10L54 32Z" fill="${c}"/><path d="M25 38L26 21L38 31ZM75 38L74 21L62 31Z" fill="${m}"/>`,
+    round:`<circle cx="25" cy="28" r="14" fill="${c}"/><circle cx="75" cy="28" r="14" fill="${c}"/><circle cx="25" cy="28" r="7" fill="${m}"/><circle cx="75" cy="28" r="7" fill="${m}"/>`,
+    long:`<ellipse cx="36" cy="20" rx="9" ry="22" fill="${c}"/><ellipse cx="64" cy="20" rx="9" ry="22" fill="${c}"/><ellipse cx="36" cy="22" rx="4" ry="15" fill="${m}"/><ellipse cx="64" cy="22" rx="4" ry="15" fill="${m}"/>`,
+    horn:`<path d="M38 30Q30 4 10 10Q24 16 26 38ZM62 30Q70 4 90 10Q76 16 74 38Z" fill="#d9b48a"/><path d="M24 44L6 50L24 56ZM76 44L94 50L76 56Z" fill="${c}"/>`,
+    tuft:`<path d="M20 44L18 16L44 26ZM80 44L82 16L56 26Z" fill="${c}"/>`}[ear];
+  const H={v:'M17 42Q50 16 83 42L75 66L50 92L25 66Z',o:'M16 54A34 34 0 0 1 84 54A34 34 0 0 1 16 54Z',l:'M28 34Q50 18 72 34L66 76Q50 96 34 76Z'}[shape];
+  const half={v:'M50 27Q70 30 83 42L75 66L50 92Z',o:'M50 20A34 34 0 0 1 50 88Z',l:'M50 26Q64 27 72 34L66 76Q58 86 50 86Z'}[shape];
+  const F=ear==='tuft'?`<circle cx="37" cy="50" r="13" fill="${m}"/><circle cx="63" cy="50" r="13" fill="${m}"/>${eye(37,50,ec)}${eye(63,50,ec)}<path d="M45 60H55L50 72Z" fill="#e8973a"/>`
+    :`<path d="${shape==='v'?'M34 64Q50 52 66 64L50 90Z':'M36 68Q50 50 64 68Q60 84 50 84Q40 84 36 68Z'}" fill="${m}"/>${eye(37,50,ec)}${eye(63,50,ec)}<path d="M44 68H56L50 76Z" fill="#1c0912"/>`;
+  return E+`<path d="${H}" fill="${c}"/><path d="${half}" fill="#1c0912" opacity=".16"/>`+F;
+}
+/* Personnages : buste médiéval composé (peau, cheveux, barbe, coiffe, habit, accessoire) */
+const DK='#1c0912';
+const HAIR={
+short:c=>`<path d="M30 44Q26 18 50 17Q74 18 70 44L66 34Q50 26 34 34Z" fill="${c}"/>`,
+curly:c=>`<g fill="${c}"><circle cx="33" cy="32" r="9"/><circle cx="42" cy="23" r="10"/><circle cx="56" cy="22" r="10"/><circle cx="67" cy="31" r="9"/><circle cx="30" cy="43" r="6"/><circle cx="70" cy="43" r="6"/></g>`,
+long:c=>`<path d="M31 46Q26 17 50 17Q74 17 69 46Q66 32 52 28Q38 32 31 46Z" fill="${c}"/>`,
+bowl:c=>`<path d="M29 46Q24 16 50 16Q76 16 71 46L68 38H32Z" fill="${c}"/>`,
+monk:c=>`<path d="M30 46Q28 34 33 30Q50 38 67 30Q72 34 70 46L66 39Q50 43 34 39Z" fill="${c}"/>`,
+none:()=>''};
+const BACKH={long:c=>`<path d="M30 40Q24 70 27 88H73Q76 70 70 40Z" fill="${c}"/>`,braid:c=>`<path d="M31 44Q22 60 25 92L33 96L38 60ZM69 44Q78 60 75 92L67 96L62 60Z" fill="${c}"/><path d="M25 86L34 88V92L26 91ZM75 86L66 88V92L74 91Z" fill="#c22c2c"/>`};
+const HAT={
+straw:c=>`<ellipse cx="50" cy="29" rx="37" ry="8" fill="#b98a45"/><path d="M31 28Q32 7 50 7Q68 7 69 28Q50 34 31 28Z" fill="#e0b466"/><path d="M50 7Q68 7 69 28Q60 31 50 31Z" fill="#c6964c"/><path d="M31 24Q50 31 69 24V29Q50 35 31 29Z" fill="${c}"/>`,
+coif:c=>`<path d="M29 50Q22 15 50 14Q78 15 71 50L66 56Q69 32 50 30Q31 32 34 56Z" fill="${c}"/><path d="M50 14Q78 15 71 50L66 56Q69 32 50 30Z" fill="${DK}" opacity=".13"/>`,
+veil:c=>`<path d="M27 84Q20 14 50 13Q80 14 73 84L64 76Q71 34 50 29Q29 34 36 76Z" fill="${c}"/><path d="M50 13Q80 14 73 84L64 76Q71 34 50 29Z" fill="${DK}" opacity=".18"/>`,
+hood:c=>`<path d="M22 88Q18 18 48 7Q82 16 78 88L62 78Q72 38 50 27Q28 38 38 78Z" fill="${c}"/><path d="M48 7Q82 16 78 88L62 78Q72 38 50 27Z" fill="${DK}" opacity=".2"/>`,
+feather:c=>`<path d="M27 32Q30 10 52 11Q66 12 72 28L90 33Q58 40 27 32Z" fill="${c}"/><path d="M27 32L90 33Q58 40 27 32Z" fill="${DK}" opacity=".3"/><path d="M40 30Q22 16 20 -2Q38 6 45 28Z" fill="#e8432f"/><path d="M43 29Q30 14 21 0" stroke="#fbeed6" stroke-width="1.5" fill="none"/>`,
+witch:c=>`<path d="M30 30L54 -10L58 -4L70 30Z" fill="${c}"/><path d="M54 -10L58 -4L70 30H54Z" fill="${DK}" opacity=".35"/><ellipse cx="50" cy="30" rx="38" ry="7" fill="${c}"/><path d="M32 23H68L70 30Q50 35 30 30Z" fill="#e9a23c"/>`,
+cap:c=>`<path d="M28 34Q26 12 48 11Q80 8 80 34Q84 48 76 52Q74 38 66 33Q48 28 28 34Z" fill="${c}"/><path d="M28 34Q48 26 68 32L67 38Q48 32 29 40Z" fill="${DK}" opacity=".3"/>`,
+helm:c=>`<path d="M28 54V34Q30 10 50 9Q70 10 72 34V54L64 58V40H36V58Z" fill="#b9bcc0"/><path d="M50 9Q70 10 72 34V54L64 58V40H50Z" fill="#878b92"/><rect x="47" y="34" width="6" height="22" fill="#d9dbdd"/><path d="M28 34H72V40H28Z" fill="${c}"/>`,
+jester:c=>`<path d="M30 44Q24 20 8 34Q8 6 38 18L50 4L62 18Q92 6 92 34Q76 20 70 44Q50 30 30 44Z" fill="${c}"/><path d="M50 4L62 18Q92 6 92 34Q76 20 70 44Q60 35 50 35Z" fill="#e9a23c"/><g fill="#fbeed6"><circle cx="8" cy="37" r="4.5"/><circle cx="92" cy="37" r="4.5"/><circle cx="50" cy="3" r="4.5"/></g>`,
+flowers:()=>`<path d="M30 33Q50 21 70 33" stroke="#4e7d4c" stroke-width="4" fill="none"/>${[[31,33,'#e8432f'],[40,28,'#fbeed6'],[50,26,'#e8432f'],[60,28,'#fbeed6'],[69,33,'#e8432f']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="4.6" fill="${c}"/><circle cx="${x}" cy="${y}" r="1.7" fill="#e9a23c"/>`).join('')}`,
+band:c=>`<path d="M31 34Q50 26 69 34L68 40Q50 32 32 40Z" fill="${c}"/>`};
+const BEARD={
+full:c=>`<path d="M31 48Q32 82 50 84Q68 82 69 48Q64 58 58 57Q50 53 42 57Q36 58 31 48Z" fill="${c}"/>`,
+long:c=>`<path d="M31 47Q26 104 50 108Q74 104 69 47Q64 58 58 56Q50 52 42 56Q36 58 31 47Z" fill="${c}"/><path d="M50 54Q56 53 58 56Q64 58 69 47Q74 104 50 108Z" fill="${DK}" opacity=".12"/>`,
+mous:c=>`<path d="M50 57Q40 55 35 62Q44 65 50 60Q56 65 65 62Q60 55 50 57Z" fill="${c}"/>`,
+goatee:c=>`<path d="M50 57Q42 56 40 60Q46 61 50 60Q54 61 60 60Q58 56 50 57ZM44 67H56L50 80Z" fill="${c}"/>`};
+const body=(c,c2,x='')=>`<path d="M8 120Q10 86 36 78H64Q90 86 92 120Z" fill="${c}"/><path d="M50 78H64Q90 86 92 120H50Z" fill="${DK}" opacity=".18"/><path d="M36 78L50 98L64 78L58 74H42Z" fill="${c2}"/>${x}`;
+const LACE='<path d="M50 98V118M44 102L56 108M56 102L44 108M44 111L56 117M56 111L44 117" stroke="#f3dcae" stroke-width="1.8" fill="none"/>';
+function man(o){const sk=o.skin||'#edbf98',h=o.hair||'#5a3424';
+  return(o.behind||'')+(BACKH[o.back]?.(h)||'')+body(o.c,o.c2||'#f3e3c8',o.lace?LACE:'')
+  +`<path d="M43 62H57V78Q50 88 43 78Z" fill="${sk}"/><path d="M43 68Q50 78 57 68V74Q50 82 43 74Z" fill="${DK}" opacity=".18"/><circle cx="31" cy="47" r="5" fill="${sk}"/><circle cx="69" cy="47" r="5" fill="${sk}"/><path d="M32 40Q32 21 50 21Q68 21 68 40V50Q67 66 50 73Q33 66 32 50Z" fill="${sk}"/><path d="M50 21Q68 21 68 40V50Q67 66 50 73Z" fill="#7a2230" opacity=".13"/>`
+  +`<circle cx="38" cy="55" r="4" fill="#e4574c" opacity=".35"/><circle cx="62" cy="55" r="4" fill="#e4574c" opacity=".35"/>${o.mask?`<path d="M31 41Q50 36 69 41V52Q60 56 50 50Q40 56 31 52Z" fill="${DK}"/>`:''}`
+  +(o.mask?eye(42,46)+eye(58,46):`<circle cx="42" cy="46" r="2.7" fill="${DK}"/><circle cx="58" cy="46" r="2.7" fill="${DK}"/><path d="M37 40Q42 ${o.angry?40:37} 46 ${o.angry?42:40}M54 ${o.angry?42:40}Q58 ${o.angry?40:37} 63 40" stroke="${o.brow||h}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`)
+  +`<path d="M50 46L47 55Q50 57 53 55" stroke="#a85f45" stroke-width="1.8" fill="none"/>`+(BEARD[o.beard]?.(o.bc||h)||'')
+  +(o.grin?'<path d="M40 60Q50 72 60 60Z" fill="#7a2230"/><path d="M42 61H58L56 63.500H44Z" fill="#fff"/>':o.beard==='full'||o.beard==='long'?'<path d="M44 62Q50 66 56 62" stroke="#a8322c" stroke-width="2.600" fill="none" stroke-linecap="round"/>':`<path d="M44 63Q50 ${o.sad?60:67} 56 63" stroke="#9c3a35" stroke-width="2.400" fill="none" stroke-linecap="round"/>`)
+  +(HAIR[o.hs||'short'](h))+(HAT[o.hat]?.(o.hc||'#7a3a35')||'')+(o.prop||'')}
+const mini=(svg,x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">${svg}</g>`;
+const hand=(x,y,sk='#edbf98')=>`<circle cx="${x}" cy="${y}" r="6.5" fill="${sk}"/><path d="M${x} ${y-6.5}A6.500 6.500 0 0 1 ${x} ${y+6.5}Z" fill="#7a2230" opacity=".15"/>`;
+const WOLF=(c,m,e)=>head('v',c,m,'pointy',e);
+const AV=[
+[{c:'#8a4a35',hat:'straw',hc:'#a8322c',lace:1,beard:'mous'},'#7fa9aa'],
+[{c:'#3d6068',back:'long',hs:'long',hair:'#c9743f',hat:'coif',hc:'#fbeed6'},'#c98b57'],
+[{c:'#6a7046',hs:'bowl',hair:'#3a241c',c2:'#d9b48a',lace:1},'#e2b27c'],
+[{c:'#97404a',back:'braid',hs:'long',hair:'#e0b25c',lace:1},'#5d979c'],
+[{c:'#5b2436',beard:'full',hair:'#8f4a28',hat:'cap',hc:'#3d6068'},'#d8a05a'],
+[{c:'#b9743f',back:'long',hs:'long',hair:'#2a1a18',skin:'#a86f4a',hat:'band',hc:'#e9a23c'},'#8a2a33'],
+[{c:'#7a5a3c',hs:'monk',hair:'#6b4a35',c2:'#5a3f2a'},'#cfe0dc'],
+[{c:'#d9cdb8',hat:'veil',hc:'#7a2f3a',hs:'none',c2:'#fbeed6'},'#e9a5a0'],
+[{c:'#2f4f56',skin:'#8a5638',hair:'#1f1412',hs:'curly',beard:'goatee',c2:'#e9a23c'},'#e6c08d'],
+[{c:'#a8322c',hs:'long',back:'long',hair:'#8a4a2c',hat:'flowers'},'#7fa9aa'],
+[{c:'#4b3345',beard:'full',hair:'#c9c2ba',hs:'none',hat:'hood',hc:'#6a4a3a'},'#c9674a'],
+[{c:'#c98b4a',hs:'curly',hair:'#b0522a',lace:1},'#41606a'],
+[{c:'#6b8a8c',back:'braid',hs:'long',hair:'#5a3424',hat:'coif',hc:'#e9c79c',skin:'#c98f66'},'#97404a'],
+[{c:'#8f8792',hat:'helm',hc:'#a8322c',hs:'none',beard:'mous',c2:'#6d6670'},'#d9b48a'],
+[{c:'#3a5a48',hat:'feather',hc:'#5c6b3a',hair:'#2a1a18',beard:'goatee'},'#e9a23c']].map(([o,b])=>['',man(o),b]);
+const avatar=(p,cl='')=>p.pic?`<img class="av ${cl}" src="${esc(p.pic)}" alt="">`:`<svg class="av ${cl}" viewBox="-14 -12 128 128" aria-hidden="true"><rect x="-14" y="-12" width="128" height="128" fill="${AV[p.av%AV.length][2]}"/>${AV[p.av%AV.length][1]}</svg>`;
+const ART={
+loup:body('#6b4434','#4a2c26','<path d="M20 120L26 104L32 120ZM66 120L72 102L79 120Z" fill="#2a0f1c"/><path d="M14 98L30 104L16 108Z" fill="#c22c2c" opacity=".8"/>')+`<path d="M30 80L38 70L44 82L50 72L56 82L62 70L70 80L58 92H42Z" fill="#5d5561"/>`+mini(WOLF('#5d5561','#cfc3c0','#ffd25e'),6,-8,.88)+'<path d="M42 68L45 75L48 68ZM52 68L55 75L58 68Z" fill="#fff"/>',
+loupblanc:body('#7a1f2c','#f7f1e8','<circle cx="50" cy="99" r="5" fill="#e9a23c"/>')+`<path d="M24 84L36 70L44 84L50 74L56 84L64 70L76 84L60 97H40Z" fill="#f7f1e8"/>`+mini(WOLF('#f7f1e8','#d9c9c0','#e8432f'),6,-8,.88)+'<path d="M42 68L45 75L48 68ZM52 68L55 75L58 68Z" fill="#c22c2c"/>',
+villageois:man({c:'#8a5a3c',hat:'straw',hc:'#a8322c',beard:'mous',lace:1,behind:'<path d="M86 118V22" stroke="#7a4a2c" stroke-width="4"/><path d="M76 2V20Q76 26 86 26Q96 26 96 20V2M86 2V26" stroke="#c9ccd0" stroke-width="3" fill="none"/>',prop:hand(86,92)}),
+voyante:man({c:'#5b2a52',hs:'long',hair:'#2a1a18',hat:'veil',hc:'#7a3a6a',c2:'#e9a23c',prop:'<circle cx="50" cy="31" r="3.500" fill="#e9a23c"/><path d="M36 116H64L60 106H40Z" fill="#8a5a3c"/><circle cx="50" cy="96" r="15" fill="#a9d6d6"/><path d="M50 81A15 15 0 0 1 50 111Q60 96 50 81Z" fill="#6fa8ac"/><path d="M41 90Q44 85 49 85" stroke="#fff" stroke-width="2.500" fill="none"/>'+hand(33,102)+hand(67,102)}),
+sorciere:man({c:'#3a2440',back:'long',hs:'long',hair:'#b0452a',hat:'witch',hc:'#3a2440',c2:'#8fae8a',prop:'<path d="M74 80V88Q64 96 68 108H92Q96 96 86 88V80Z" fill="#cfe0d6"/><path d="M67 98H93Q94 104 92 108H68Q66 104 67 98Z" fill="#3f9a72"/><rect x="73" y="74" width="14" height="7" rx="2" fill="#8a5a3c"/><circle cx="76" cy="93" r="2" fill="#3f9a72"/>'+hand(80,112)+'<path d="M14 84V91Q6 98 9 108H31Q34 98 26 91V84Z" fill="#e6d5d2"/><path d="M8 100H32L31 108H9Z" fill="#c22c2c"/><rect x="13" y="78" width="14" height="7" rx="2" fill="#8a5a3c"/>'+hand(20,112)}),
+chasseur:man({c:'#4e5f38',hat:'feather',hc:'#5c6b3a',beard:'full',hair:'#6b3a24',c2:'#8a5a3c',angry:1,behind:'<g stroke="#e6d3bb" stroke-width="2.500"><path d="M80 80L90 42M86 82L98 46"/></g><path d="M87 36L93 45L85 46ZM96 40L102 50L94 50Z" fill="#c22c2c"/><path d="M72 76L90 82L84 112L66 106Z" fill="#7a4a2c"/>',prop:'<path d="M8 62Q34 82 12 116" stroke="#8a5a2d" stroke-width="5" fill="none"/><path d="M8 62L12 116" stroke="#f3e3c8" stroke-width="1.300"/>'+hand(21,90)}),
+cupidon:man({c:'#d9695e',hs:'curly',hair:'#e8bd62',hat:'flowers',behind:'<path d="M30 84Q2 78 -4 46Q12 50 20 58Q22 66 34 72ZM70 84Q98 78 104 46Q88 50 80 58Q78 66 66 72Z" fill="#fbeed6"/>',prop:'<path d="M12 108L84 92" stroke="#f3dcae" stroke-width="3.500"/><path d="M50 116C32 104 36 90 44 91Q49 92 50 96Q51 92 56 91C64 90 68 104 50 116Z" fill="#c22c2c"/><path d="M92 90L80 88L83 98Z" fill="#f3dcae"/>'}),
+petitefille:`<g transform="translate(7 12) scale(.86)">`+man({c:'#7f9fa6',back:'braid',hs:'long',hair:'#d99a4a',hat:'coif',hc:'#fbeed6',c2:'#fbeed6'})+'</g><path d="M72 118V94H84V118Z" fill="#fbeed6"/><path d="M78 72Q88 84 78 93Q68 84 78 72Z" fill="#ffd25e"/><path d="M78 80Q83 87 78 92Q73 87 78 80Z" fill="#e8732f"/>'+hand(78,110),
+salvateur:man({c:'#8b8f96',hs:'none',hat:'helm',hc:'#d9b04a',beard:'mous',hair:'#7a4a2c',c2:'#6d7178',behind:'<path d="M88 118V20" stroke="#7a4a2c" stroke-width="4"/><path d="M88 -4L96 20H80Z" fill="#d9dbdd"/>',prop:'<path d="M28 80L50 86Q52 108 28 122Q4 108 6 86Z" fill="#fbeed6"/><path d="M28 80L50 86Q52 108 28 122Z" fill="#d9c4a4"/><path d="M24 86H32V96H44V104H32V116H24V104H12V96H24Z" fill="#c22c2c"/>'}),
+ancien:man({c:'#6d6048',hs:'none',hair:'#f3ece2',beard:'long',hat:'hood',hc:'#7d6f55',behind:'<path d="M88 120V26Q88 10 76 12Q68 16 74 24" stroke="#7a4a2c" stroke-width="5" fill="none"/>',prop:hand(88,92)}),
+idiot:man({c:'#c22c2c',hs:'none',hair:'#5a3424',hat:'jester',hc:'#c22c2c',c2:'#e9a23c',grin:1,prop:'<path d="M30 84L18 96L32 98L30 110L44 98L50 108L56 98L70 110L68 98L82 96L70 84L50 94Z" fill="#e9a23c"/><g fill="#fbeed6"><circle cx="18" cy="97" r="3"/><circle cx="30" cy="111" r="3"/><circle cx="50" cy="109" r="3"/><circle cx="70" cy="111" r="3"/><circle cx="82" cy="97" r="3"/></g>'}),
+corbeau:man({c:'#2b2430',hs:'none',hat:'hood',hc:'#3a3040',hair:'#2a1a18',beard:'goatee',c2:'#4b3345',angry:1,sad:1,prop:mini('<path d="M10 78Q24 34 50 26Q58 10 74 18L94 30L74 34Q74 66 44 74L10 92Z" fill="#120a10"/><path d="M22 70Q40 44 62 44Q58 66 38 72Z" fill="#55404f"/><path d="M74 18L94 30L74 34Z" fill="#e9a23c"/><circle cx="66" cy="26" r="4" fill="#fbeed6"/><path d="M44 74V90M54 70V88" stroke="#e9a23c" stroke-width="4"/>',62,46,.46)}),
+renard:man({c:'#a8602f',hat:'cap',hc:'#c9552f',hair:'#8a3f20',beard:'mous',c2:'#fbe6cf',prop:mini(head('v','#e0703a','#fbe6cf','pointy'),58,68,.5)}),
+ours:man({c:'#5a3a2c',hs:'none',beard:'full',hair:'#3a241c',hat:'cap',hc:'#97404a',behind:mini(head('o','#7c4c33','#d9b48a','round'),48,-4,.72),lace:1}),
+bouc:man({c:'#a08a62',hs:'bowl',hair:'#7a5a3c',sad:1,c2:'#7a6444',prop:mini(head('l','#efe2cf','#cfae8c','horn'),-6,62,.56)+'<path d="M34 104Q52 114 72 98" stroke="#7a4a2c" stroke-width="3" fill="none"/>'+hand(74,98)}),
+flute:man({c:'#e9a23c',hs:'long',back:'long',hair:'#5a3424',hat:'feather',hc:'#a8322c',c2:'#a8322c',prop:'<path d="M48 66L90 96" stroke="#7a4a24" stroke-width="7" stroke-linecap="round"/><g fill="#1c0912"><circle cx="62" cy="75" r="1.600"/><circle cx="69" cy="80" r="1.600"/><circle cx="76" cy="85" r="1.600"/></g>'+hand(66,83)+hand(80,94)+'<path d="M8 74V56L22 52V70" stroke="#fbeed6" stroke-width="3" fill="none"/><ellipse cx="5" cy="74" rx="5" ry="3.600" fill="#fbeed6"/><ellipse cx="19" cy="70" rx="5" ry="3.600" fill="#fbeed6"/>'}),
+voleur:man({c:'#3d4a42',hs:'none',hat:'hood',hc:'#4d5c50',hair:'#2a1a18',mask:1,c2:'#2a332d',prop:'<g transform="rotate(-10 70 98)"><rect x="50" y="82" width="22" height="32" rx="3" fill="#fbeed6"/><rect x="53" y="85" width="16" height="26" rx="2" fill="#a8322c"/></g><g transform="rotate(14 80 98)"><rect x="70" y="82" width="22" height="32" rx="3" fill="#fbeed6"/><rect x="73" y="85" width="16" height="26" rx="2" fill="#3a1524"/></g>'+hand(72,114)})};
+/* ---------- Rôles ---------- */
+const V='village',L='loups',X='solitaire';
+const R={
+loup:{n:'Loup-garou',c:L,max:6,s:'Dévore un villageois chaque nuit.',d:'Chaque nuit, tu te réveilles avec les autres loups et vous choisissez une victime en silence. Le jour, fais-toi passer pour un villageois.',w:'Chaque nuit'},
+villageois:{n:'Villageois',c:V,max:20,s:'Aucun pouvoir, sinon sa voix et son flair.',d:"Tu n'as pas de pouvoir. Observe, questionne, et vote le jour pour éliminer les loups.",w:'Ne se réveille pas'},
+voyante:{n:'Voyante',c:V,s:"Voit le rôle d'un joueur chaque nuit.",d:"Chaque nuit, tu désignes un joueur et le meneur te montre sa carte. Aide le village sans te faire repérer.",w:'Chaque nuit'},
+sorciere:{n:'Sorcière',c:V,s:'Une potion pour sauver, une pour tuer.',d:"Tu as deux potions, utilisables une seule fois chacune : l'une sauve la victime des loups, l'autre élimine le joueur de ton choix.",w:'Chaque nuit, après les loups'},
+chasseur:{n:'Chasseur',c:V,s:'En mourant, il emporte quelqu’un.',d:"Quand tu es éliminé, de nuit comme de jour, tu tires une dernière fois et désignes un joueur qui meurt avec toi.",w:'À sa mort'},
+voleur:{n:'Voleur',c:V,s:'Échange deux cartes chaque nuit.',d:"Chaque nuit, tu peux désigner deux joueurs, toi compris si tu veux : leurs cartes sont échangées aussitôt. Ils ne le découvrent qu'au matin, quand tout le village regarde à nouveau sa carte.",w:'Chaque nuit, en premier (après Cupidon la première nuit)'},
+cupidon:{n:'Cupidon',c:V,s:'Unit deux amoureux la première nuit.',d:"La première nuit, tu désignes deux amoureux (tu peux te choisir). Si l'un meurt, l'autre meurt de chagrin. S'ils sont de camps opposés, ils gagnent en restant les deux derniers.",w:'Première nuit'},
+petitefille:{n:'Petite fille',c:V,s:'Peut espionner les loups.',d:"Tu peux entrouvrir les yeux pendant le tour des loups. Sois discrète : s'ils te voient, tu deviens une proie évidente.",w:'Pendant le tour des loups'},
+salvateur:{n:'Salvateur',c:V,s:'Protège un joueur chaque nuit.',d:'Chaque nuit, tu protèges un joueur (toi compris) contre les loups. Tu ne peux pas protéger le même deux nuits de suite.',w:'Chaque nuit, avant les loups'},
+ancien:{n:'Ancien',c:V,s:'Survit à la première attaque des loups.',d:"Tu résistes à la première attaque des loups. Mais si c'est le village qui t'élimine (vote, poison ou tir du Chasseur), les villageois perdent tous leurs pouvoirs.",w:'Ne se réveille pas'},
+idiot:{n:'Idiot du village',c:V,s:'Le vote ne le tue pas la première fois.',d:"Si le village te condamne, ton rôle est révélé et tu es gracié. Tu restes en jeu, mais tu ne votes plus.",w:'Ne se réveille pas'},
+corbeau:{n:'Corbeau',c:V,s:'Accuse un joueur : deux voix contre lui.',d:'Chaque nuit, tu peux désigner un joueur : il commence le vote du lendemain avec deux voix contre lui.',w:'Chaque nuit'},
+renard:{n:'Renard',c:V,s:'Flaire trois voisins à la fois.',d:"Chaque nuit, tu désignes un joueur : le meneur te dit s'il y a un loup parmi lui et ses deux voisins. S'il n'y en a aucun, tu perds ton flair.",w:'Chaque nuit'},
+ours:{n:"Montreur d'ours",c:V,s:"L'ours grogne si un voisin est loup.",d:"Au matin, si l'un de tes deux voisins encore en vie est un loup, le meneur annonce que l'ours grogne.",w:'Au lever du jour'},
+bouc:{n:'Bouc émissaire',c:V,s:"Meurt à la place des autres en cas d'égalité.",d:"Quand le vote du village se termine sur une égalité, c'est toi qui es éliminé.",w:'Ne se réveille pas'},
+loupblanc:{n:'Loup blanc',c:X,s:'Loup parmi les loups, il veut finir seul.',d:'Tu chasses avec les loups, mais une nuit sur deux tu peux éliminer l’un d’eux. Tu gagnes si tu es le seul survivant.',w:'Avec les loups, puis seul une nuit sur deux'},
+flute:{n:'Joueur de flûte',c:X,s:'Charme deux joueurs par nuit.',d:'Chaque nuit, tu charmes deux joueurs. Tu gagnes dès que tous les autres survivants sont charmés.',w:'Chaque nuit'}};
+const CAMP={village:['Camp du village','#cfe0dc','#2a0f1c'],loups:['Camp des loups','#a82318','#fff3e2'],solitaire:['Joue pour lui seul','#e9a23c','#2a0f1c']};
+const wolf=r=>r==='loup'||r==='loupblanc';
+const PRE={'Débutant':['voyante','sorciere','chasseur'],'Classique':['voyante','sorciere','chasseur','cupidon','petitefille','salvateur','ancien','idiot','voleur'],'Surprise':null};
+const pic=(r,cl='art',vb='-10 -8 120 116')=>`<svg class="${cl}" viewBox="${vb}" aria-hidden="true"><rect x="-60" y="-40" width="240" height="200" fill="${R[r].c===L?'#4a1424':R[r].c===X?'#7a2f3a':'#3d6068'}"/><circle cx="50" cy="48" r="46" fill="${R[r].c===L?'#c2402f':R[r].c===X?'#c9674a':'#7fa9aa'}" opacity=".7"/>${ART[r]}</svg>`;
+const card=(r,x='')=>`<article class="card" style="--c:${CAMP[R[r].c][1]};--k:${CAMP[R[r].c][2]}">${pic(r,'','-45 -14 190 126')}<div><span class="sm">${CAMP[R[r].c][0]}</span><h2>${R[r].n}</h2><p>${R[r].d}</p><p class="sm"><b>Réveil :</b> ${R[r].w}</p>${x}</div></article>`;
+/* ---------- État ---------- */
+let S={v:1,scr:'home',players:[],comp:null,target:8,opts:{mayor:true,reveal:true,sound:true,hoax:false},games:0,game:null,form:null,sheet:null,guideAll:false,seq:0};
+let undo=[],toastT=0,shown=false;
+const KEY='loupgarou-un-telephone';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const P=id=>S.players.find(p=>p.id===id), nm=id=>esc(P(id)?.name||'?'), act=()=>S.players.filter(p=>!p.off);
+const total=()=>Object.values(S.comp).reduce((a,b)=>a+b,0), nw=()=>(S.comp.loup||0)+(S.comp.loupblanc||0);
+const hoaxOn=()=>S.opts.hoax||!nw();
+const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const plur=(n,w)=>n+' '+w+(n>1?'s':'');
+function suggest(k){const n=S.target,w=n<7?1:n<12?2:n<18?3:4,c={loup:w};let free=n-w,sp=PRE[k]||shuf(Object.keys(R).filter(r=>r!=='loup'&&r!=='villageois'));
+  if(!PRE[k]&&n<9)sp=sp.filter(r=>r!=='loupblanc'&&r!=='flute');
+  if(!PRE[k]&&w>1&&sp.includes('loupblanc')&&sp.indexOf('loupblanc')<free-1){c.loup--;c.loupblanc=1;sp=sp.filter(r=>r!=='loupblanc')}else sp=sp.filter(r=>r!=='loupblanc');
+  const keep=k==='Surprise'?1:Math.max(1,Math.floor(n/5));
+  for(const r of sp){if(free<=keep)break;c[r]=1;free--}c.villageois=free;S.comp=c}
+function balance(){const t=total(),w=nw();if(!w)return'Aucun loup en jeu.';const r=w/t;return r>.34?'Partie à l’avantage des loups.':r<.16?'Partie à l’avantage du village.':'Composition équilibrée.'}
+function toast(t){$('#toast').textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>$('#toast').textContent='',2600)}
+/* ---------- Son ---------- */
+let ac;
+function snd(k){try{navigator.vibrate?.(k==='end'?[200,100,200]:60)}catch{}
+  if(!S.opts.sound)return;try{ac??=new AudioContext();ac.resume();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.connect(g).connect(ac.destination);g.gain.setValueAtTime(0,t);
+  if(k==='night'){o.type='triangle';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(560,t+.7);o.frequency.setValueAtTime(560,t+1.4);o.frequency.exponentialRampToValueAtTime(250,t+2.6);g.gain.linearRampToValueAtTime(.18,t+.5);g.gain.linearRampToValueAtTime(0,t+2.6);o.start(t);o.stop(t+2.7)}
+  else{o.type='sine';o.frequency.value=k==='dawn'?523:392;g.gain.linearRampToValueAtTime(.25,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+1.6);o.start(t);o.stop(t+1.7)}}catch{}}
+/* ---------- Moteur ---------- */
+const G=()=>S.game, role=id=>G().roles[id], living=()=>G().order.filter(i=>G().alive[i]);
+const log=t=>{const g=G();g.log.push({t:(['night','dawn'].includes(g.phase)?'Nuit ':'Jour ')+g.night,x:t})};
+const holder=r=>G().order.find(i=>role(i)===r);
+function neigh(id){const a=living();const i=a.indexOf(id);return i<0?[]:[...new Set([a[(i-1+a.length)%a.length],a[(i+1)%a.length]])].filter(x=>x!==id)}
+function deal(){const a=act(),hoax=!nw()||(S.opts.hoax&&rnd(4)===0),deck=shuf(Object.entries(S.comp).flatMap(([r,n])=>Array(n).fill(hoax&&wolf(r)?'villageois':r)));
+  S.game={order:a.map(p=>p.id),roles:Object.fromEntries(a.map((p,i)=>[p.id,deck[i]])),alive:Object.fromEntries(a.map(p=>[p.id,true])),comp:{...S.comp},hoax,canHoax:hoaxOn(),called:false,phase:'assign',pass:null,lovers:[],mayor:null,mayorDone:!S.opts.mayor,night:0,steps:[],si:0,sel:[],heal:true,poison:true,lastProt:null,elder:true,idiot:false,noPow:false,foxOut:false,charm:[],n:{},pend:[],deaths:[],log:[],after:'day'};undo=[];S.scr='game'}
+const startPass=(q,why)=>{const g=G();g.pass={q,why,i:0,open:false,seen:false,back:g.phase};g.phase='pass';g.sel=[];S.sheet=null};
+const NIGHT={
+voleur:{t:'Le Voleur',say:'Le Voleur se réveille. Il peut désigner deux joueurs, lui compris, dont les cartes sont échangées.',k:2,opt:'Il n’échange rien'},
+cupidon:{t:'Cupidon',say:'Cupidon se réveille et désigne deux joueurs qui tomberont amoureux.',k:2},
+amoureux:{t:'Les amoureux',say:'Cupidon se rendort. Je fais le tour et touche l’épaule des deux amoureux. Ils se réveillent, se regardent, puis se rendorment.'},
+salvateur:{t:'Le Salvateur',say:'Le Salvateur se réveille et désigne le joueur qu’il protège cette nuit.',k:1,f:i=>i!==G().lastProt},
+voyante:{t:'La Voyante',say:'La Voyante se réveille et désigne un joueur dont elle veut connaître le rôle.',k:1,f:i=>wk(i)!=='voyante'},
+renard:{t:'Le Renard',say:'Le Renard se réveille et désigne un joueur : il flaire ce joueur et ses deux voisins.',k:1},
+loups:{t:'Les loups-garous',say:'Les loups-garous se réveillent, se reconnaissent et désignent une victime en silence.',k:1,f:i=>!wolf(wk(i)),opt:'Aucune victime'},
+loupblanc:{t:'Le Loup blanc',say:'Les loups se rendorment. Le Loup blanc se réveille seul : il peut éliminer un autre loup.',k:1,f:i=>wk(i)==='loup',opt:'Il épargne la meute'},
+sorciere:{t:'La Sorcière',say:'La Sorcière se réveille. Je lui montre la victime des loups. Veut-elle utiliser une potion ?'},
+corbeau:{t:'Le Corbeau',say:'Le Corbeau se réveille et peut désigner un joueur, qui aura deux voix contre lui.',k:1,opt:'Personne'},
+flute:{t:'Le Joueur de flûte',say:'Le Joueur de flûte se réveille et désigne les joueurs qu’il charme.',k:2,f:i=>wk(i)!=='flute'&&!G().charm.includes(i)},
+charmes:{t:'Les charmés',say:'Je touche l’épaule des joueurs charmés. Ils se réveillent, se reconnaissent, puis se rendorment.'}};
+/* g.wake : la carte que chacun croit avoir. Elle décide qui se réveille, le vrai rôle décide des effets. */
+const wk=id=>(G().wake||G().roles)[id], wakes=r=>G().order.find(i=>wk(i)===r);
+function startNight(){const g=G();g.night++;g.phase='night';g.n={};g.wake={...g.roles};g.sel=[];g.si=0;g.steps=['debut'];
+  const add=(k,r,ok=true)=>{const h=g.order.filter(i=>r.includes(role(i)));if(!h.length)return;const up=h.some(i=>g.alive[i])&&ok;const lost=g.noPow&&R[r[0]].c===V;if(lost)return;if(up)g.steps.push(k);else if(!S.opts.reveal)g.steps.push('~'+k)};
+  /* Cupidon ouvre la première nuit, puis ordre du livret officiel (Le Pacte) */
+  if(g.night===1&&holder('cupidon'))g.steps.push('cupidon','amoureux');
+  add('voleur',['voleur']);add('voyante',['voyante']);add('renard',['renard'],!g.foxOut);add('corbeau',['corbeau']);add('salvateur',['salvateur']);
+  if(g.hoax||living().some(i=>wolf(role(i))))g.steps.push('loups');
+  if(g.night%2===0){if(g.hoax&&g.comp.loupblanc)g.steps.push('~loupblanc');else add('loupblanc',['loupblanc'])}
+  add('sorciere',['sorciere']);
+  if(holder('flute')&&g.alive[holder('flute')])g.steps.push('flute','charmes');else add('flute',['flute']);
+  g.n.check=g.steps.some(x=>/voleur/.test(x));g.steps.push('fin');snd('night')}
+const cands=st=>living().filter(NIGHT[st].f||(()=>true));
+const need=st=>Math.min(NIGHT[st].k||0,cands(st).length);
+function applyStep(){const g=G(),st=g.steps[g.si],s=g.sel,a=s[0];
+  if(st==='voleur'){if(s.length===2){const[x,y]=s;[g.roles[x],g.roles[y]]=[g.roles[y],g.roles[x]];log(`Le Voleur échange les cartes de ${nm(x)} et ${nm(y)} : ${nm(x)} devient ${R[role(x)].n}, ${nm(y)} devient ${R[role(y)].n}.`)}else log('Le Voleur n’échange rien.')}
+  if(st==='cupidon'){g.lovers=[...s];log(`Cupidon unit ${nm(s[0])} et ${nm(s[1])}.`)}
+  if(st==='salvateur'&&a){g.n.prot=a;g.lastProt=a;log(`Le Salvateur protège ${nm(a)}.`)}
+  if(st==='voyante'&&a)log(`La Voyante découvre ${nm(a)} : ${R[role(a)].n}.`);
+  if(st==='renard'&&a){const y=[a,...neigh(a)].some(i=>wolf(role(i)));if(!y)g.foxOut=true;log(`Le Renard flaire ${nm(a)} et ses voisins : ${y?'il y a un loup':'aucun loup, il perd son flair'}.`)}
+  if(st==='loups'){g.n.victim=a||null;log(a?g.hoax?`Le meneur fait croire que les loups attaquent ${nm(a)}.`:`Les loups attaquent ${nm(a)}.`:'Les loups ne choisissent personne.')}
+  if(st==='loupblanc'&&a){g.n.white=a;log(`Le Loup blanc élimine ${nm(a)}.`)}
+  if(st==='sorciere'){if(g.n.save){g.heal=false;log(`La Sorcière sauve ${nm(g.n.victim)}.`)}if(a){g.poison=false;g.n.poison=a;log(`La Sorcière empoisonne ${nm(a)}.`)}}
+  if(st==='corbeau'&&a){g.n.crow=a;log(`Le Corbeau accuse ${nm(a)}.`)}
+  if(st==='flute'&&s.length){g.charm.push(...s);log(`Le Joueur de flûte charme ${s.map(nm).join(' et ')}.`)}
+  g.sel=[];g.si++;if(g.steps[g.si]===undefined)dawn()}
+const WHY={loups:'dévoré par les loups',white:'éliminé par le Loup blanc',poison:'empoisonné',vote:'condamné par le village',tir:'abattu par le Chasseur',chagrin:'mort de chagrin',bouc:'sacrifié après une égalité',menteur:'éliminé pour avoir crié à la supercherie à tort'};
+function kill(id,why){const g=G();if(!g.alive[id])return;const r=role(id);g.alive[id]=false;g.deaths.push({id,why});log(`${nm(id)} (${R[r].n}) : ${WHY[why]}.`);
+  if(r==='ancien'&&['vote','poison','tir'].includes(why)&&!g.noPow){g.noPow=true;log('Les villageois perdent leurs pouvoirs.')}
+  if(r==='chasseur'&&!g.noPow)g.pend.push({k:'hunter',id});if(g.mayor===id){g.mayor=null;g.pend.push({k:'heir',id})}
+  if(g.lovers.includes(id))kill(g.lovers.find(x=>x!==id),'chagrin')}
+function dawn(){const g=G(),n=g.n;g.phase='dawn';g.deaths=[];g.note='';g.after='day';
+  if(n.victim&&n.prot!==n.victim&&!n.save){if(role(n.victim)==='ancien'&&g.elder){g.elder=false;log('L’Ancien résiste à l’attaque.')}else kill(n.victim,'loups')}
+  if(n.white)kill(n.white,'white');if(n.poison)kill(n.poison,'poison');
+  const o=holder('ours');g.growl=!!(o&&g.alive[o]&&!g.noPow&&neigh(o).some(i=>wolf(role(i))));if(!g.deaths.length)log('Personne ne meurt.');snd('dawn')}
+function winner(){const g=G(),a=living(),w=a.filter(i=>wolf(role(i)));if(!a.length)return g.hoax?'supercherie':'personne';
+  const l=g.lovers;if(l.length===2&&a.length===2&&l.every(i=>g.alive[i])&&R[role(l[0])].c!==R[role(l[1])].c)return'amoureux';
+  const f=holder('flute');if(f&&g.alive[f]&&a.every(i=>i===f||g.charm.includes(i)))return'flute';
+  if(g.hoax)return a.length<=2?'supercherie':null;if(a.length===1&&role(a[0])==='loupblanc')return'loupblanc';if(!w.length)return a.length===1&&a[0]===f?'flute':'village';
+  if(w.length===a.length&&!a.some(i=>role(i)==='loupblanc'))return'loups';return null}
+const WIN={village:'Le village a gagné',loups:'Les loups ont gagné',amoureux:'Les amoureux ont gagné',flute:'Le Joueur de flûte a gagné',loupblanc:'Le Loup blanc a gagné',personne:'Personne n’a survécu',demasque:'Supercherie démasquée, le village a gagné',supercherie:'La supercherie a triomphé',arret:'Partie arrêtée'};
+const winners=()=>{const g=G();return g.order.filter(i=>g.win==='amoureux'?g.lovers.includes(i):['village','demasque'].includes(g.win)?R[role(i)].c===V:g.win==='loups'?role(i)==='loup':role(i)===g.win)};
+function finish(w){const g=G();if(g.phase==='pass')g.phase=g.pass.back;log(WIN[w]+'.');g.win=w;g.phase='end';snd('end')}
+function advance(){const g=G();g.sel=[];let i=g.pend.findIndex(p=>p.k==='hunter');
+  if(i>=0){g.who=g.pend.splice(i,1)[0].id;if(living().length){g.phase='hunter';return}}
+  const w=winner();if(w)return finish(w);
+  i=g.pend.findIndex(p=>p.k==='heir');if(i>=0){g.who=g.pend.splice(i,1)[0].id;g.phase='heir';return}
+  if(g.after==='night')return startNight();
+  if(g.n.check){g.n.check=false;startPass(living(),'review');return}
+  if(!g.mayorDone){g.phase='elect';return}toDebate()}
+function toDebate(){const g=G();g.phase='debate';g.sel=[]}
+function condemn(id,why='vote'){const g=G();g.phase='verdict';g.after='night';g.deaths=[];g.note='';g.sel=[];
+  if(!id){g.note='Le village n’élimine personne aujourd’hui.';log('Le village n’élimine personne.')}
+  else if(why==='vote'&&role(id)==='idiot'&&!g.idiot&&!g.noPow){g.idiot=true;g.note=`${P(id).name} est l’Idiot du village ! Il est gracié, mais ne vote plus.`;log(`${nm(id)}, Idiot du village, est gracié.`)}
+  else kill(id,why);snd('v')}
+/* ---------- Vues ---------- */
+const top_=(l,la,t,r='',ra='')=>`<div class="top"><button data-a="${la}">${l}</button><b>${t}</b>${r?`<button data-a="${ra}">${r}</button>`:'<span style="width:72px"></span>'}</div>`;
+const bar=h=>`<div class="bar"><div>${h}</div></div>`, go=(a,t,d='')=>`<button class="go" data-a="${a}" ${d}>${t}</button>`;
+const tile=(i,sub='',a='pick')=>{const g=G();return`<button class="pl ${g.sel.includes(i)?'sel':''}" data-a="${a}" data-v="${i}" aria-pressed="${g.sel.includes(i)}">${avatar(P(i))}<span>${nm(i)}</span>${sub?`<small>${sub}</small>`:''}</button>`};
+const SC=$('#scene').outerHTML;
+const VIEW={
+home:()=>SC.replace(/<nav id="hn">.*<\/nav>/s,`<nav>${S.game?go('resume','Reprendre la partie')+'<button class="ghost" data-a="lobby">Préparer une nouvelle partie</button>':go('cards',S.games?'Nouvelle partie':'Préparer une partie')}<button class="ghost" data-a="guide">Découvrir les rôles</button></nav>`),
+cards(){const t=total(),d=S.target-t;return top_('Accueil','home','Les cartes')+`<main>
+<div class="row sp"><div><h2>Combien de joueurs ?</h2><p class="mut sm">Sans compter le meneur</p></div><div class="step"><button data-a="tgt" data-v="-1" aria-label="Un joueur de moins">−</button><b>${S.target}</b><button data-a="tgt" data-v="1" aria-label="Un joueur de plus">+</button></div></div>
+<div><p class="mut sm" style="margin-bottom:6px">Composition proposée</p><div class="seg">${Object.keys(PRE).map(k=>`<button data-a="pre" data-v="${k}" class="${S.pre===k?'on':''}">${k}</button>`).join('')}</div></div>
+<div class="list">${Object.entries(R).map(([k,r])=>{const n=S.comp[k]||0,m=r.max;return`<div class="row"><span style="${n?'':'opacity:.55'}">${pic(k)}</span><div class="g"><b>${r.n}</b><p class="mut sm" style="line-height:1.25">${r.s}</p></div>${m?`<div class="step"><button data-a="less" data-v="${k}" aria-label="Moins de ${r.n}" ${n?'':'disabled'}>−</button><b>${n}</b><button data-a="more" data-v="${k}" aria-label="Plus de ${r.n}">+</button></div>`:`<button class="tog ${n?'on':''}" data-a="${n?'less':'more'}" data-v="${k}" aria-pressed="${!!n}" aria-label="${r.n}">${n?'En jeu':'Ajouter'}</button>`}</div>`}).join('')}</div>
+<div class="box"><h3>Réglages</h3>
+<label class="row sp">Élire un Maire <button data-a="opt" data-v="mayor" class="tog ghost ${S.opts.mayor?'on':''}">${S.opts.mayor?'Oui':'Non'}</button></label>
+<label class="row sp">Révéler le rôle des morts <button data-a="opt" data-v="reveal" class="tog ghost ${S.opts.reveal?'on':''}">${S.opts.reveal?'Oui':'Non'}</button></label>
+<div class="row sp"><span>Supercherie surprise<br><span class="mut sm">Environ une partie sur quatre se joue en secret sans aucun loup. Pour une supercherie certaine, mets 0 loup.</span></span><button data-a="opt" data-v="hoax" aria-label="Supercherie surprise" class="tog ghost ${S.opts.hoax?'on':''}">${S.opts.hoax?'Oui':'Non'}</button></div>
+</div></main>`
++bar(`<p class="row sp sm"><b>${plur(t,'carte')} pour ${plur(S.target,'joueur')}</b><span class="mut">${balance()}</span></p>${d>0?`<button data-a="fill">Compléter avec ${plur(d,'villageois').replace('oiss','ois')}</button>`:d<0?`<p class="sm">Retire ${plur(-d,'carte')} ou ajoute des joueurs.</p>`:''}${go('players','Continuer vers les joueurs',d?'disabled':'')}`)},
+players(){const a=act(),t=total(),ok=a.length===t&&t>=4;return top_('Cartes','cards','Les joueurs','Accueil','home')+`<main>
+<div><h2>${a.length?plur(a.length,'joueur')+' à table':'Qui joue ce soir ?'}</h2><p class="mut">${S.games?'Avant la revanche, ajoute, retire ou mets en pause qui tu veux.':'Fais passer le téléphone : chacun s’inscrit, dans l’ordre des places autour de la table.'}</p></div>
+${S.players.length?`<div class="list">${S.players.map(p=>`<div class="row"><button class="row g" style="background:none;padding:0;text-align:left;${p.off?'opacity:.5':''}" data-a="edit" data-v="${p.id}">${avatar(p)}<span><b>${esc(p.name)}</b><br><span class="mut sm" style="font-weight:500">${p.off?'En pause':p.wins?plur(p.wins,'victoire'):'Modifier'}</span></span></button><button class="ghost" data-a="off" data-v="${p.id}">${p.off?'Revenir':'Pause'}</button></div>`).join('')}</div>`:''}
+<button data-a="new" style="min-height:54px">Inscrire un joueur</button></main>`
++bar(ok?go('deal','Distribuer les rôles'):a.length?`<p class="sm"><b>${plur(a.length,'joueur')} pour ${plur(t,'carte')}.</b> ${a.length<4?'Il faut au moins 4 joueurs.':a.length<t?`Inscris encore ${t-a.length} ou adapte les cartes.`:''}</p>${a.length>=4?'<button class="go" data-a="fit">Adapter les cartes automatiquement</button><button class="ghost" data-a="cards">Choisir les cartes moi-même</button>':''}`:`<p class="sm mut">${plur(t,'carte')} à distribuer.</p>`)},
+form(){const f=S.form,p=f.id?P(f.id):null;return top_('Annuler','players',p?'Modifier':'Inscription')+`<main>
+<div style="display:grid;justify-items:center" id="prev">${avatar(f,'big')}</div>
+<label for="pseudo"><b>Ton pseudo</b></label><input type="text" id="pseudo" maxlength="16" autocomplete="off" value="${esc(f.name)}" placeholder="Pseudo">
+<div class="row"><label class="file g">Prendre une photo<input type="file" id="cam" accept="image/*" capture="user"></label><label class="file g">Choisir une image<input type="file" id="gal" accept="image/*"></label></div>
+<details class="mut sm"><summary style="min-height:32px;cursor:pointer">L’appareil photo ne s’ouvre pas ?</summary><p>Ouvre cette page dans Safari ou Chrome. Sinon, prends la photo avec ton appareil photo, puis touche « Choisir une image ».</p></details>
+<p class="mut sm">Ou choisis un villageois</p><div class="avs">${AV.map((_,i)=>`<button data-a="av" data-v="${i}" class="${!f.pic&&f.av===i?'on':''}" aria-label="Avatar ${i+1}">${avatar({av:i})}</button>`).join('')}</div>
+${p?`<div class="row wrap"><button class="g" data-a="mv" data-v="-1">Monter dans la liste</button><button class="g" data-a="mv" data-v="1">Descendre</button></div><button class="ghost" data-a="del">Supprimer ce joueur</button>`:''}</main>`
++bar(go('saveP',p?'Enregistrer':'Valider')+(p?'':'<button class="ghost" data-a="saveNext">Valider et passer au suivant</button>'))},
+guide(){const src=S.game?.comp||S.comp,hx=S.game?S.game.canHoax:hoaxOn(),ks=Object.keys(R).filter(k=>S.guideAll||!src||src[k]||(k==='loup'&&hx));return top_('Fermer','closeGuide','Les rôles')+`<main>
+<div class="seg"><button data-a="gall" data-v="" class="${S.guideAll?'':'on'}">En jeu</button><button data-a="gall" data-v="1" class="${S.guideAll?'on':''}">Tous les rôles</button></div>
+<div class="swipe" id="sw" tabindex="0" aria-label="Cartes des rôles">${ks.map(k=>card(k,!S.guideAll&&!hx&&src?.[k]>1?`<p><b>${src[k]} dans la partie</b></p>`:'')).join('')}</div>
+<div class="row"><button class="g" data-a="sw" data-v="-1">Précédent</button><button class="g" data-a="sw" data-v="1">Suivant</button></div>
+<div class="grid">${ks.map((k,i)=>`<button class="pl" data-a="swto" data-v="${i}">${pic(k)}<span>${R[k].n}</span></button>`).join('')}</div></main>`},
+game(){const g=G();return PH[g.phase](g)}};
+const STOP='<button data-a="sheet" data-v="stop">Arrêter</button>';
+const head_=(t,end)=>`<div class="top"><button data-a="menu">Menu</button><b>${t}</b><span class="row" style="gap:6px"><button data-a="undo" aria-label="Revenir à l’étape précédente" title="Étape précédente" style="width:44px;padding:0;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5L4 10L9 15M4 10H14A5.500 5.500 0 0 1 14 21H10"/></svg></button>${end?'':STOP}</span></div>`;
+const headP=t=>`<div class="top"><span style="width:72px"></span><b>${t}</b>${STOP}</div>`;
+const deathsH=g=>g.deaths.map(d=>`<div class="box mid" style="justify-items:center">${avatar(P(d.id),'big')}<h2>${nm(d.id)}</h2><p>${WHY[d.why][0].toUpperCase()+WHY[d.why].slice(1)}</p>${S.opts.reveal?`<div class="row">${pic(role(d.id))}<b>${R[role(d.id)].n}</b></div>`:'<p class="mut sm">Son rôle reste secret.</p>'}</div>`).join('');
+const PH={
+assign(g){return headP('Meneur seulement')+`<main><div><h2>Les rôles sont tirés</h2><p>Glisse un joueur ou un rôle vers une autre ligne pour changer l’attribution. Tu peux aussi toucher deux lignes.</p></div>${g.hoax?'<div class="box"><b>Secret : il n’y a aucun loup dans cette partie.</b></div>':''}<div style="display:grid;grid-template-columns:.86fr 10px 1.14fr"><b>Joueurs</b><i></i><b>Rôles</b></div><div class="duo" id="duo">${(g.rows||=[...g.order]).map((i,k)=>`<div data-k="${k}"><button data-a="swp" data-v="p${k}" class="${g.sel[0]==='p'+k?'sel':''}" aria-label="Joueur ${nm(i)}"><i class="grip"></i>${avatar(P(i))}<span>${nm(i)}</span></button><i></i><button data-a="swp" data-v="r${k}" class="${g.sel[0]==='r'+k?'sel':''}" aria-label="Rôle ${R[role(i)].n} de ${nm(i)}">${pic(role(i))}<span>${R[role(i)].n}</span><i class="grip"></i></button></div>`).join('')}</div><button data-a="redeal">Tout mélanger à nouveau</button></main>`+bar(go('assignOk','Valider et faire passer le téléphone'))},
+pass(g){const p=g.pass,i=p.q[p.i];
+  if(!i)return headP('Au meneur')+`<main class="mid">${MOON}<h1>Rends le téléphone au meneur</h1></main>`+bar(go('passEnd','Je suis le meneur, continuer'));
+  if(!p.open)return headP('Carte secrète')+`<main class="mid">${p.q.length>1?`<p class="mut">Carte ${p.i+1} sur ${p.q.length}</p>`:''}${p.why==='review'?'<p class="say">Le Voleur est peut-être passé cette nuit. Chacun regarde à nouveau sa carte.</p>':''}<p style="font-size:20px">Passe le téléphone à</p>${avatar(P(i),'big')}<h1>${nm(i)}</h1></main>`+bar(go('open','C’est moi')+(p.why==='one'?'<button class="ghost" data-a="passBack">Retour au meneur</button>':''));
+  return headP('Carte secrète')+`<main class="mid"><p>${nm(i)}, garde le doigt posé sur la carte pour la voir.</p><button class="hold" id="hold" aria-label="Maintenir pour voir ton rôle">${BACK}</button></main>`+bar(go('nextDeal',p.i+1<p.q.length?'J’ai vu, je cache et je passe':'J’ai vu, je cache',p.seen?'':'disabled'))},
+ready(g){return headP('Au meneur')+`<main class="mid"><h1>Tout le monde a sa carte</h1><p>Rends le téléphone au meneur. La suite n’est que pour lui.</p>${g.canHoax?'<p class="say">« Attention : il se peut qu’il n’y ait aucun loup parmi vous. Le jour, vous pouvez dénoncer la supercherie. Si vous avez raison, le village gagne. Sinon, l’accusateur est éliminé. »</p>':''}</main>`+bar(go('begin','Je suis le meneur, commencer')+'<button class="ghost" data-a="sheet" data-v="peek">Revoir une carte</button><button class="ghost" data-a="guide">Présenter les rôles d’abord</button>')},
+night(g){let st=g.steps[g.si];const gh=st[0]==='~';if(gh)st=st.slice(1);const h=head_('Nuit '+g.night);
+  const nav=(t,ok=true)=>bar(go('step',t,ok?'':'disabled'));
+  if(st==='debut')return h+`<main class="mid">${MOON}<h1>Nuit ${g.night}</h1><p class="say">« La nuit tombe. Tout le village ferme les yeux et s’endort. »</p>${g.hoax&&g.night===1?'<div class="box"><b>Secret du meneur : il n’y a aucun loup !</b><p>Joue le jeu comme si de rien n’était. Chaque nuit, tu choisiras toi-même la victime. Si le village ne comprend pas avant qu’il ne reste que deux survivants, tu gagnes.</p></div>':''}</main>`+nav('Tout le monde dort');
+  if(st==='fin')return h+`<main class="mid">${MOON}<h1>Fin de la nuit</h1><p class="say">« Le jour se lève. Le village se réveille… »</p></main>`+nav('Lever le jour');
+  const N=NIGHT[st];let b=`<div class="row">${st==='loups'?pic('loup'):R[st]?pic(st):''}<h2>${N.t}</h2></div><p class="say">« ${N.say} »</p>`;
+  if(gh)return h+`<main>${b}<p>Ce rôle ne peut plus agir. Lis quand même le texte et attends quelques secondes, pour ne rien révéler.</p></main>`+nav('Continuer');
+  const who=st==='loups'?living().filter(i=>wolf(wk(i))):R[st]?[wakes(st)]:[];
+  if(st==='loups'&&g.hoax)b+='<div class="box"><p><b>Aucun loup ne se réveille.</b> Lis le texte, laisse passer quelques secondes et choisis toi-même la victime.</p><button class="ghost" data-a="luck">Tirer la victime au sort</button></div>';
+  if(who.length)b+=`<p class="mut">${who.length>1?'Se réveillent':'Se réveille'} : <b>${who.map(nm).join(', ')}</b></p>`;
+  const ch=who.filter(i=>role(i)!==wk(i));if(ch.length)b+=`<div class="box"><p><b>${ch.map(nm).join(', ')}</b> : carte échangée cette nuit, sans le savoir encore. ${ch.length>1?'Ils jouent':'Ce joueur joue'} une dernière fois ce rôle.</p></div>`;
+  if(st==='amoureux'||st==='charmes'){const l=st==='amoureux'?g.lovers:g.charm.filter(i=>g.alive[i]);return h+`<main>${b}<div class="grid">${l.map(i=>tile(i,'','x')).join('')}</div></main>`+nav('Continuer')}
+  if(st==='sorciere'){const v=g.n.victim;b+=`<div class="box"><b>${v?'Victime des loups':'Aucune victime cette nuit'}</b>${v?`<div class="row">${avatar(P(v))}<b class="g">${nm(v)}</b><button data-a="save" class="tog ghost ${g.n.save?'on':''}" ${g.heal?'':'disabled'}>${g.heal?g.n.save?'Sauvé':'Sauver':'Potion utilisée'}</button></div>`:''}</div>`;
+    b+=g.poison?`<p><b>Poison</b> <span class="mut">: touche un joueur, ou personne.</span></p><div class="grid">${living().map(i=>tile(i,R[role(i)].n)).join('')}</div>`:'<p class="mut">Le poison a déjà servi.</p>';return h+`<main>${b}</main>`+nav('La Sorcière se rendort')}
+  const k=need(st),c=cands(st);b+=k?`<p class="sm mut">Touche ${k>1?k+' joueurs':'un joueur'}${st==='voyante'?' : sa carte s’affiche en grand, tourne l’écran vers la Voyante':''}.</p><div class="grid">${c.map(i=>tile(i,R[role(i)].n)).join('')}</div>`:'<p>Plus personne à désigner.</p>';
+  const a=g.sel[0];if(st==='voyante'&&a)b+=`<div class="box"><p>${nm(a)} est <b>${R[role(a)].n}</b>.</p><button class="ghost" data-a="show" data-v="${a}">Montrer à nouveau la carte</button></div>`;
+  if(st==='renard'&&a){const z=[a,...neigh(a)];b+=`<div class="box"><p>Il flaire ${z.map(nm).join(', ')}.</p><b>${z.some(i=>wolf(role(i)))?'Oui, il y a un loup : fais-lui signe que oui.':'Non, aucun loup : il perd son flair.'}</b></div>`}
+  return h+`<main>${b}</main>`+nav(!g.sel.length&&N.opt?N.opt:'Continuer',g.sel.length===k||(N.opt&&!g.sel.length))},
+dawn(g){return head_('Matin '+g.night)+`<main class="mid"><h1>Le village se réveille</h1>${g.deaths.length?`<p class="say">« Cette nuit, le village a perdu ${g.deaths.length>1?g.deaths.length+' des siens':'l’un des siens'}. »</p>${deathsH(g)}`:'<p class="say">« Cette nuit, personne n’est mort. »</p>'}${g.growl?'<p class="say"><b>« L’ours grogne ! »</b></p>':''}${g.n.crow&&g.alive[g.n.crow]?`<p>Le Corbeau accuse <b>${nm(g.n.crow)}</b> : deux voix contre lui au vote.</p>`:''}</main>`+bar(go('adv','Continuer'))},
+verdict(g){return head_('Jour '+g.night)+`<main class="mid"><h1>${g.deaths.length?'Le sort est tombé':'Verdict'}</h1>${g.note?`<p class="say">${esc(g.note)}</p>`:''}${deathsH(g)}${g.noPow&&g.deaths.some(d=>role(d.id)==='ancien')?'<p class="say">L’Ancien est mort de la main du village : les villageois perdent leurs pouvoirs.</p>':''}</main>`+bar(go('adv','Continuer'))},
+hunter(g){return head_('Dernier tir')+`<main><div class="row">${pic('chasseur')}<h2>Le Chasseur tire</h2></div><p class="say">« ${nm(g.who)}, tu étais le Chasseur. Qui emportes-tu avec toi ? »</p><div class="grid">${living().map(i=>tile(i)).join('')}</div></main>`+bar(go('shoot',g.sel.length?`Éliminer ${nm(g.sel[0])}`:'Choisis une cible',g.sel.length?'':'disabled'))},
+heir(g){return head_('Succession')+`<main><h2>Le Maire est mort</h2><p class="say">« ${nm(g.who)}, désigne celui ou celle qui prendra ta place de Maire. »</p><div class="grid">${living().map(i=>tile(i)).join('')}</div></main>`+bar(go('crownIt','Nommer Maire',g.sel.length?'':'disabled')+'<button class="ghost" data-a="noMayor">Plus de Maire</button>')},
+elect(g){return head_('Jour '+g.night)+`<main><h2>Élection du Maire</h2><p class="say">« Qui se présente ? Le village vote à main levée. La voix du Maire comptera double. »</p><div class="grid">${living().map(i=>tile(i)).join('')}</div></main>`+bar(go('crownIt','Élire Maire',g.sel.length?'':'disabled')+'<button class="ghost" data-a="noMayor">Jouer sans Maire</button>')},
+debate(g){const c=g.n.crow,b=holder('bouc'),id=holder('idiot'),q=[g.mayor&&`La voix du Maire, <b>${nm(g.mayor)}</b>, compte double.`,c&&g.alive[c]&&`<b>${nm(c)}</b> part avec deux voix contre soi (Corbeau).`,g.idiot&&id&&g.alive[id]&&`<b>${nm(id)}</b>, gracié, ne vote plus.`].filter(Boolean);
+  return head_('Jour '+g.night)+`<main><h2>Le village débat et vote</h2><p>Quand le village a tranché, touche la personne condamnée.</p>${q.length?`<div class="box">${q.map(x=>`<p>${x}</p>`).join('')}</div>`:''}<div class="grid">${living().map(i=>tile(i)).join('')}</div>${b&&g.alive[b]&&!g.noPow?'<button class="ghost" data-a="goat">Égalité : le Bouc émissaire est sacrifié</button>':''}${g.canHoax&&!g.called?'<button class="ghost" data-a="accuse">Dénoncer la supercherie</button>':''}</main>`+bar(go('cond',g.sel.length?`Éliminer ${nm(g.sel[0])}`:'Choisis le condamné',g.sel.length?'':'disabled')+'<button class="ghost" data-a="nobody">Personne n’est éliminé</button>')},
+accuse(g){return head_('Jour '+g.night)+`<main><h2>Supercherie ?</h2><p>Qui affirme qu’il n’y a aucun loup ?</p><div class="grid">${living().map(i=>tile(i)).join('')}</div><p class="say">« ${g.sel.length?nm(g.sel[0]):'L’un de vous'} affirme qu’il n’y a aucun loup. Que ceux qui le croient lèvent la main. »</p><p class="mut">Il faut la majorité des survivants, soit ${Math.floor(living().length/2)+1} mains. Attention : si c’est faux, l’accusateur est éliminé et la journée s’arrête.</p></main>`+bar(go('truth','Majorité atteinte, révéler la vérité',g.sel.length?'':'disabled')+'<button class="ghost" data-a="doubt">Pas de majorité, reprendre le débat</button>')},
+end(g){const w=winners();return head_('Fin de partie',1)+`<main><h1>${WIN[g.win]}</h1>${g.hoax&&g.win!=='arret'?`<p class="say">« ${g.win==='demasque'?'Bien vu : il n’y avait aucun loup parmi vous.':'Il n’y avait aucun loup. Vous vous êtes éliminés entre innocents !'} »</p>`:''}<div class="grid">${[...g.order].sort((a,b)=>w.includes(b)-w.includes(a)).map(i=>`<div class="pl ${!w.length||w.includes(i)?'':'dead'}" style="border-radius:10px">${avatar(P(i))}<span><b>${nm(i)}</b></span><small>${R[role(i)].n}${g.alive[i]?'':', mort'}</small></div>`).join('')}</div><h2>Le récit</h2>${story()}</main>`+bar(go('revenge','Revanche')+'<button class="ghost" data-a="again">Redistribuer tout de suite, mêmes joueurs</button><button class="ghost" data-a="home">Menu principal</button>')}};
+const story=()=>{const o={};G().log.forEach(l=>(o[l.t]??=[]).push(l.x));return`<div class="list">${Object.entries(o).map(([t,x])=>`<div><h3>${t}</h3>${x.map(y=>`<p>${y}</p>`).join('')}</div>`).join('')||'<p class="mut">Rien pour l’instant.</p>'}</div>`};
+const MOON='<svg viewBox="0 0 100 100" width="150" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fbe6c6"/><path d="M50 4A46 46 0 0 1 50 96Q84 50 50 4Z" fill="#eec79a"/><g fill="#dcae83"><circle cx="34" cy="36" r="8"/><circle cx="58" cy="64" r="11"/><circle cx="64" cy="28" r="5"/><circle cx="32" cy="66" r="4"/></g></svg>';
+const BACK=`<svg viewBox="0 0 150 200" width="100%" height="100%" aria-hidden="true"><rect width="150" height="200" fill="#a82318"/><rect x="9" y="9" width="132" height="182" rx="8" fill="none" stroke="#f6e7cf" stroke-width="2"/><circle cx="75" cy="88" r="44" fill="#fbe6c6"/><g transform="translate(37 48) scale(.76)">${WOLF('#5d5561','#cfc3c0','#ffd25e')}</g><text x="75" y="164" text-anchor="middle" fill="#fff3e2" font-size="13" font-family="Alegreya Sans,sans-serif" font-weight="700">Maintiens pour voir</text></svg>`;
+const SHEET={
+menu:()=>`<main><h2>Menu du meneur</h2><button data-a="sheet" data-v="peek">Revoir une carte oubliée</button><button data-a="sheet" data-v="board">Tableau secret</button><button data-a="sheet" data-v="story">Récit de la partie</button><button data-a="guide">Description des rôles</button><button data-a="snd">Sons : ${S.opts.sound?'activés':'coupés'}</button><button data-a="sheet" data-v="stop">Arrêter la partie</button><button data-a="home">Menu principal</button></main>`,
+board(){const g=G();return`<main><h2>Tableau secret</h2><p class="mut sm">À garder pour toi. Touche « Mort » ou « Vivant » pour corriger une erreur ou un départ.</p><div class="list">${g.order.map(i=>`<div class="row ${g.alive[i]?'':'dead'}">${avatar(P(i))}<div class="g"><b>${nm(i)}</b><p class="sm mut">${[R[role(i)].n,g.mayor===i&&'Maire',g.lovers.includes(i)&&'amoureux',g.charm.includes(i)&&'charmé'].filter(Boolean).join(', ')}</p></div><button class="ghost" data-a="fix" data-v="${i}">${g.alive[i]?'Vivant':'Mort'}</button></div>`).join('')}</div>${holder('sorciere')?`<p class="sm">Sorcière : potion de vie ${g.heal?'disponible':'utilisée'}, poison ${g.poison?'disponible':'utilisé'}.</p>`:''}</main>`},
+story:()=>`<main><h2>Récit</h2>${story()}</main>`,
+stop(){const g=G(),pub=!g.night||g.phase==='pass';return`<main><h2>Arrêter la partie ?</h2><button class="go" data-a="quit">${g.night?'Arrêter et révéler les rôles':'Arrêter et revenir aux joueurs'}</button><button class="ghost" data-a="closeSheet">Continuer à jouer</button>${pub?'':`<h3>Ou déclarer un vainqueur</h3>${Object.keys(WIN).filter(k=>k!=='arret'&&(({village:1,loups:1,personne:1,amoureux:g.lovers.length,demasque:g.hoax,supercherie:g.hoax})[k]||holder(k))).map(k=>`<button data-a="finish" data-v="${k}">${WIN[k]}</button>`).join('')}`}</main>`},
+peek:()=>`<main><h2>Revoir une carte</h2><p>Qui a oublié sa carte ? Le téléphone lui sera passé, et elle ne s’affichera que sous son doigt.</p><div class="grid">${living().map(i=>`<button class="pl" data-a="peek" data-v="${i}">${avatar(P(i))}<span>${nm(i)}</span></button>`).join('')}</div></main>`,
+show:()=>`<main class="mid"><h2>${nm(S.sheet.v)}</h2>${card(role(S.sheet.v))}<p class="mut sm">Meneur : reprends le téléphone avant de fermer.</p></main>`};
+let last='';
+function render(){const g=S.game;const day=S.scr==='game'&&g&&['dawn','verdict','hunter','heir','elect','debate','accuse'].includes(g.phase)||S.scr==='game'&&g?.phase==='end'&&['village','demasque'].includes(g.win);
+  document.body.classList.toggle('day',!!day);const id=S.scr+(g?g.phase+g.si+g.pass?.i+g.pass?.open+g.night:'')+(S.sheet?.k||'');
+  const old=$('.sheet')?.scrollTop||0;
+  $('#app').innerHTML=(VIEW[S.scr]||VIEW.home)()+(S.sheet&&g?`<div class="sheet" role="dialog" aria-modal="true">${top_('Fermer','closeSheet','')}${SHEET[S.sheet.k]()}</div>`:'');
+  if(id!==last){scrollTo(0,0);last=id}else if($('.sheet'))$('.sheet').scrollTop=old;
+  save();}
+function closeGame(){const g=G();if(g?.phase==='end')winners().forEach(i=>{const p=P(i);if(p)p.wins=(p.wins||0)+1});if(g?.phase==='end')S.games++;S.game=null;S.sheet=null;undo=[]}
+const newForm=()=>{const used=S.players.map(p=>p.av);S.form={id:null,name:'',pic:null,av:AV.findIndex((_,i)=>!used.includes(i))};if(S.form.av<0)S.form.av=rnd(AV.length)};
+function sync(){const n=act().length;if(S.games||n>S.target)S.target=Math.max(4,Math.min(24,n))}
+function commit(){const f=S.form,n=f.name.trim();if(!n){toast('Entre d’abord un pseudo.');$('#pseudo').focus();return false}
+  if(S.players.some(p=>p.id!==f.id&&p.name.toLowerCase()===n.toLowerCase())){toast('Ce pseudo est déjà pris.');return false}
+  if(!f.id&&S.players.length>=24){toast('24 joueurs au maximum.');return false}
+  if(f.id)Object.assign(P(f.id),{name:n,pic:f.pic,av:f.av});else{S.players.push({id:'p'+(++S.seq),name:n,pic:f.pic,av:f.av,wins:0});sync()}return true}
+/* ---------- Actions ---------- */
+const HIST=new Set(['step','adv','shoot','crownIt','noMayor','cond','goat','quit','nobody','fix','finish','accuse','truth','doubt']);
+const A={
+home(){if(S.game?.phase==='end')closeGame();S.scr='home';S.sheet=null},resume(){S.scr='game'},cards(){S.scr='cards'},players(){S.scr='players';S.form=null},
+lobby(){closeGame();S.scr='players'},
+guide(){S.back=S.scr;S.scr='guide';S.sheet=null},closeGuide(){S.scr=S.back||'home'},gall(v){S.guideAll=!!v},
+sw(v){const s=$('#sw');s.scrollBy({left:v*(s.firstElementChild.offsetWidth+14),behavior:'smooth'});return 0},
+swto(v){$('#sw').children[v].scrollIntoView({behavior:'smooth',inline:'center',block:'center'});return 0},
+tgt(v){const n=S.target+ +v;if(n<4||n>24)return 0;S.target=n;if(S.pre)suggest(S.pre)},
+pre(v){S.pre=v;suggest(v)},more(v){if((S.comp[v]||0)<(R[v].max||1)){S.pre='';if(total()>=S.target&&S.comp.villageois&&v!=='villageois')S.comp.villageois--;S.comp[v]=(S.comp[v]||0)+1}},less(v){S.pre='';if(S.comp[v])S.comp[v]--},
+fill(){S.comp.villageois=(S.comp.villageois||0)+S.target-total()},
+opt(v){S.opts[v]=!S.opts[v]},
+fit(){S.target=act().length;suggest(S.pre||'Classique');S.pre=S.pre||'Classique';toast('Cartes adaptées à '+S.target+' joueurs.')},
+new(){newForm();S.scr='form'},edit(v){S.form={...P(v)};S.scr='form'},av(v){S.form.av=+v;S.form.pic=null},
+saveP(){if(!commit())return 0;S.scr='players';S.form=null},saveNext(){if(!commit())return 0;newForm();toast('Inscrit ! Passe le téléphone.')},
+off(v){const p=P(v);p.off=!p.off;sync()},del(){S.players=S.players.filter(p=>p.id!==S.form.id);S.form=null;S.scr='players';sync()},
+mv(v){const i=S.players.findIndex(p=>p.id===S.form.id),j=i+ +v;if(j<0||j>=S.players.length)return 0;[S.players[i],S.players[j]]=[S.players[j],S.players[i]];toast(`Place ${j+1} sur ${S.players.length}`)},
+deal(){toast('');deal()},swp(v){const g=G();if(!g.sel.length){g.sel=[v];return}const a=g.sel[0];g.sel=[];moveRow(a[0],+a.slice(1),+v.slice(1))},
+redeal(){const g=G(),d=shuf(g.order.map(role));g.order.forEach((i,k)=>g.roles[i]=d[k]);g.sel=[];toast('Rôles mélangés.')},assignOk(){toast('');startPass([...G().order],'deal')},
+open(){const p=G().pass;p.open=true;p.seen=false},nextDeal(){const g=G(),p=g.pass;p.i++;p.open=false;p.seen=false;if(p.why==='deal'&&p.i>=p.q.length)g.phase='ready'},
+peek(v){startPass([v],'one')},passBack(){G().phase=G().pass.back},passEnd(){const g=G();g.phase=g.pass.back;if(g.pass.why==='review')advance()},
+quit(){if(G().night){finish('arret');S.sheet=null}else{closeGame();S.scr='players'}},
+begin(){startNight()},
+menu(){S.sheet={k:'menu'}},sheet(v){S.sheet={k:v}},show(v){S.sheet={k:'show',v}},closeSheet(){S.sheet=null},snd(){S.opts.sound=!S.opts.sound},
+undo(){if(!undo.length){toast('Rien à annuler.');return 0}S.game=JSON.parse(undo.pop())},
+pick(v){const g=G(),i=g.sel.indexOf(v);if(i>=0)g.sel.splice(i,1);else{let k=1;if(g.phase==='night'&&g.steps[g.si]!=='sorciere')k=need(g.steps[g.si]);if(g.sel.length>=k)g.sel.shift();g.sel.push(v);if(g.phase==='night'&&g.steps[g.si]==='voyante')S.sheet={k:'show',v}}},
+x(){return 0},save(){G().n.save=!G().n.save},step(){const g=G();if(g.steps[g.si][0]==='~'){g.si++;g.sel=[]}else applyStep()},adv(){advance()},
+shoot(){const g=G(),t=g.sel[0];g.deaths=[];g.note='';g.phase='verdict';kill(t,'tir');g.sel=[]},
+crownIt(){const g=G();g.mayor=g.sel[0];g.mayorDone=true;const h=g.phase==='heir';log(`${nm(g.mayor)} devient Maire.`);g.sel=[];h?advance():toDebate()},
+noMayor(){const g=G(),h=g.phase==='heir';g.mayorDone=true;h?advance():toDebate()},
+luck(){const g=G(),c=cands('loups');g.sel=[c[rnd(c.length)]]},
+accuse(){const g=G();g.phase='accuse';g.sel=[]},doubt(){const g=G();g.phase='debate';g.sel=[]},
+truth(){const g=G(),i=g.sel[0];log(`${nm(i)} dénonce la supercherie.`);if(g.hoax)return finish('demasque');g.called=true;condemn(i,'menteur');g.note='Faux ! Il y a bien des loups parmi vous.'},goat(){condemn(holder('bouc'),'bouc')},
+cond(){condemn(G().sel[0])},nobody(){condemn(null)},
+fix(v){const g=G();g.alive[v]=!g.alive[v];if(!g.alive[v]&&g.mayor===v)g.mayor=null;g.sel=g.sel.filter(i=>i!==v);},
+finish(v){finish(v);S.sheet=null},
+revenge(){closeGame();S.scr='players';sync()},again(){closeGame();deal()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||(b.dataset.a==='swp'&&Date.now()<noClick))return;const k=b.dataset.a;if(HIST.has(k)&&S.game){undo.push(JSON.stringify(S.game));if(undo.length>80)undo.shift()}if(A[k](b.dataset.v)!==0)render()});
+/* Glisser-déposer : un joueur ou un rôle change de ligne, les deux lignes s'échangent */
+function moveRow(col,a,b){const g=G();if(a===b)return;const x=g.rows[a],y=g.rows[b];[g.roles[x],g.roles[y]]=[g.roles[y],g.roles[x]];if(col==='p')[g.rows[a],g.rows[b]]=[y,x]}
+let D=null,noClick=0;
+const rowAt=y=>[...document.querySelectorAll('#duo>div')].find(d=>{const q=d.getBoundingClientRect();return y>=q.top-4&&y<=q.bottom+4});
+function lift(){if(!D||D.on)return;const q=D.b.getBoundingClientRect();D.on=true;D.dx=D.x-q.left;D.dy=D.y-q.top;D.el=D.b.cloneNode(true);D.el.classList.add('drag');const w=document.createElement('div');w.className='duo';w.append(D.el);D.w=w;document.body.append(w);D.el.style.width=q.width+'px';D.b.classList.add('from');try{navigator.vibrate?.(15)}catch{}place();D.t2=setInterval(()=>{const h=innerHeight;if(D.y<90)scrollBy(0,-9);else if(D.y>h-120)scrollBy(0,9);place()},16)}
+function place(){D.el.style.left=D.x-D.dx+'px';D.el.style.top=D.y-D.dy+'px';const t=rowAt(D.y);if(t!==D.over){D.over?.classList.remove('over');t?.classList.add('over');D.over=t}}
+function drop(ok){if(!D)return;const d=D;D=null;clearTimeout(d.t);clearInterval(d.t2);if(!d.on)return;d.w.remove();noClick=Date.now()+350;if(ok&&d.over)moveRow(d.v[0],+d.v.slice(1),+d.over.dataset.k);G().sel=[];render()}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('#duo button');if(!b||D||e.button)return;D={b,v:b.dataset.v,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,id:e.pointerId,touch:e.pointerType!=='mouse',grip:!!e.target.closest('.grip')};if(D.touch&&!D.grip)D.t=setTimeout(lift,180)});
+document.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;D.x=e.clientX;D.y=e.clientY;if(D.on)return place();if(Math.hypot(D.x-D.sx,D.y-D.sy)>6){if(!D.touch||D.grip)lift();else drop(false)}});
+document.addEventListener('pointerup',e=>D&&e.pointerId===D.id&&drop(true));document.addEventListener('pointercancel',()=>drop(false));
+document.addEventListener('touchmove',e=>{if(D?.on)e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>e.target.closest('#duo')&&e.preventDefault());
+/* Carte : visible seulement tant que le doigt reste posé */
+const showCard=on=>{const h=$('#hold');if(!h||on===shown)return;shown=on;const g=G(),r=role(g.pass.q[g.pass.i]);h.classList.toggle('r',on);h.innerHTML=on?card(r):BACK;if(on){g.pass.seen=true;const n=$('[data-a=nextDeal]');if(n)n.disabled=false}};
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#hold')){e.preventDefault();shown=false;showCard(true)}});
+for(const t of['pointerup','pointercancel','blur'])window.addEventListener(t,()=>showCard(false));
+document.addEventListener('visibilitychange',()=>document.hidden&&showCard(false));
+document.addEventListener('contextmenu',e=>e.target.closest('#hold')&&e.preventDefault());
+document.addEventListener('keydown',e=>{if(e.target.id==='hold'&&(e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat){shown=false;showCard(true)}}
+  if(e.target.id==='pseudo'&&e.key==='Enter'){e.target.blur()}if(e.target.id==='sw'&&/Arrow(Left|Right)/.test(e.key)){e.preventDefault();A.sw(e.key==='ArrowLeft'?-1:1)}});
+document.addEventListener('keyup',()=>showCard(false));
+document.addEventListener('input',e=>{if(e.target.id==='pseudo'){S.form.name=e.target.value;save()}});
+document.addEventListener('change',e=>{if(e.target.type!=='file'||!e.target.files[0])return;const u=URL.createObjectURL(e.target.files[0]),im=new Image();
+  im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(im.width,im.height);c.width=c.height=240;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,240,240);if(S.form){S.form.pic=c.toDataURL('image/jpeg',.78);render()}URL.revokeObjectURL(u)};
+  im.onerror=()=>toast('Image illisible, essaie une autre photo.');im.src=u});
+/* ---------- Démarrage ---------- */
+function start(d){let s=d&&d.v===1?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(s&&s.v===1){S={...S,...s};const g=S.game;if(g){if(g.pass)g.pass.open=false;if(['vote','tie'].includes(g.phase)){g.phase='debate';g.sel=[]}if(g.phase==='deal'||(g.phase==='night'&&g.steps.some(x=>/echange/.test(x))))S.game=null}if(S.scr==='game'&&!S.game)S.scr='home';if(S.scr==='form'&&!S.form)S.scr='players'}
+  if(!S.comp){S.pre='Classique';suggest('Classique')}render()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+start(hot?.data);hot?.ready?.(d=>{if(d&&d.v===1)start(d)});
+}
+</script></body></html>

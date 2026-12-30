@@ -1,0 +1,43 @@
+# Loup-garou à un téléphone
+
+Le jeu du loup-garou entre amis, avec **un seul téléphone** qui circule autour de la table. L'appli distribue les rôles en secret et guide le meneur, nuit après nuit.
+
+## ▶ [Lancer l'appli](https://albanmp.github.io/loup-garou/)
+
+Rien à installer : la page s'ouvre dans Safari, Chrome ou tout autre navigateur récent.
+
+## Comment jouer
+
+1. **Les cartes** : le meneur choisit le nombre de joueurs (4 à 24) et les rôles, ou part d'une composition proposée.
+2. **Les joueurs** : chacun s'inscrit avec un pseudo et une photo, ou un portrait de villageois. Inscrivez-vous dans l'ordre des places autour de la table.
+3. **L'attribution** : le meneur peut modifier le tirage en glissant joueurs et rôles.
+4. **La distribution** : le téléphone passe de main en main, et la carte ne s'affiche que tant que le doigt reste posé dessus.
+5. **La partie** : l'appli donne au meneur les textes à lire, applique les pouvoirs et détecte la victoire.
+
+Le meneur ne joue pas.
+
+## Les rôles
+
+| Camp | Rôles |
+| --- | --- |
+| Village | Villageois, Voyante, Sorcière, Chasseur, Voleur, Cupidon, Petite fille, Salvateur, Ancien, Idiot du village, Corbeau, Renard, Montreur d'ours, Bouc émissaire |
+| Loups | Loup-garou |
+| Solitaires | Loup blanc, Joueur de flûte |
+
+## Particularités
+
+- **Le Voleur** échange deux cartes chaque nuit. Le matin, tout le monde revérifie la sienne.
+- **La supercherie** : une partie peut se jouer sans aucun loup. Au village de le comprendre et de la dénoncer.
+- **Carte oubliée** : un joueur peut revoir son rôle en secret à tout moment.
+- **Étape précédente** : le meneur peut revenir en arrière en cas d'erreur.
+- **Revanche** : on ajoute, on retire ou on met en pause des joueurs, et on change les cartes entre deux parties.
+
+## Données
+
+Les pseudos, les photos et la partie en cours sont enregistrés uniquement dans le navigateur du téléphone. Rien n'est envoyé sur un serveur.
+
+## Technique
+
+Tout tient dans `index.html` : HTML, CSS et JavaScript, sans dépendance ni étape de compilation. Seules les polices viennent de Google Fonts. Pour lancer l'appli en local, il suffit d'ouvrir ce fichier.
+
+Projet personnel réalisé avec l'aide de Claude, inspiré du jeu de société traditionnel. Sans lien avec les éditeurs de jeux du commerce.
