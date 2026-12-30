@@ -12,13 +12,14 @@ Pour avoir l'icône sur ton téléphone : menu de partage de Safari ou menu ⋮ 
 
 Après une première ouverture avec internet, le jeu fonctionne **hors ligne**.
 
-## Trois façons de jouer
+## Quatre façons de jouer
 
 - **Avec meneur** : une personne ne joue pas, garde le téléphone et mène la partie avec l'aide de l'appli.
-- **Sans meneur, en cercle** : tout le monde joue. La nuit et pour chaque vote, le téléphone fait le tour, dans l'ordre des places.
-- **Sans meneur, isoloir** : tout le monde joue. Le téléphone reste à l'écart, et chacun va y jouer et voter seul.
+- **Sans meneur, en cercle** : tout le monde joue. La nuit, le téléphone fait le tour, dans l'ordre des places.
+- **Sans meneur, isoloir** : tout le monde joue. Le téléphone reste à l'écart, et chacun va y jouer seul.
+- **Sans meneur, commando** : tout le monde joue. Le téléphone reste au milieu et appelle les rôles à voix haute. Seul le rôle appelé ouvre les yeux et vient jouer.
 
-Sans meneur, chaque joueur répond à une question la nuit, avec ou sans pouvoir, pour que rien ne trahisse son rôle. Le jour, un temps de réflexion réglable précède le vote secret.
+En cercle et à l'isoloir, chaque joueur répond à une question la nuit, avec ou sans pouvoir, pour que rien ne trahisse son rôle. Le jour, après un temps de réflexion réglable, le village indique qui est éliminé.
 
 ## Comment jouer avec un meneur
 
