@@ -9,8 +9,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2a0f1c">
 <meta name="apple-mobile-web-app-title" content="Loup-garou">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@500;700&display=swap">
 <style>
+@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(fonts/alegreya-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:500;font-display:swap;src:url(fonts/alegreya-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(fonts/alegreya-sans-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:800;font-display:swap;src:url(fonts/alegreya-sans-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Grenze Gotisch";font-weight:700;font-display:swap;src:url(fonts/grenze-gotisch-latin-700-normal.woff2) format("woff2")}
 :root{color-scheme:dark;--bg:#2a0f1c;--pan:#401a2b;--ink:#f6e7cf;--mut:#d3afa4;--acc:#d63a28;--on:#fff;--line:#6b3347}
 body.day{color-scheme:light;--bg:#f3c08f;--pan:#fadcbb;--ink:#2a0f1c;--mut:#683630;--acc:#a82318;--line:#cf9264}
 *{box-sizing:border-box;min-width:0}
@@ -478,5 +482,7 @@ function start(d){let s=d&&d.v===1?d:null;if(!s)try{s=JSON.parse(localStorage.ge
   if(!S.comp){S.pre='Classique';suggest('Classique')}render()}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
 start(hot?.data);hot?.ready?.(d=>{if(d&&d.v===1)start(d)});
+/* Hors ligne : sw.js garde une copie de l'appli sur le téléphone */
+if('serviceWorker'in navigator&&/^http/.test(location.protocol)){const first=!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>first&&toast('Prêt à jouer, même hors ligne.')).catch(()=>{})}
 }
 </script></body></html>

@@ -10,6 +10,8 @@ Rien à installer : la page s'ouvre dans Safari, Chrome ou tout autre navigateur
 
 Pour avoir l'icône sur ton téléphone : menu de partage de Safari ou menu ⋮ de Chrome, puis **Ajouter à l'écran d'accueil**.
 
+Après une première ouverture avec internet, le jeu fonctionne **hors ligne**.
+
 ## Comment jouer
 
 1. **Les cartes** : le meneur choisit le nombre de joueurs (4 à 24) et les rôles, ou part d'une composition proposée.
@@ -42,6 +44,6 @@ Les pseudos, les photos et la partie en cours sont enregistrés uniquement dans 
 
 ## Technique
 
-Tout tient dans `index.html` : HTML, CSS et JavaScript, sans dépendance ni étape de compilation. L'icône et `manifest.webmanifest` servent à l'ajout sur l'écran d'accueil. Seules les polices viennent de Google Fonts. Pour lancer l'appli en local, il suffit d'ouvrir ce fichier.
+Tout tient dans `index.html` : HTML, CSS et JavaScript, sans dépendance ni étape de compilation. L'icône et `manifest.webmanifest` servent à l'ajout sur l'écran d'accueil. Les polices (licence SIL OFL) sont incluses dans `fonts/`, et `sw.js` met l'appli en cache pour le mode hors ligne. Si tu ajoutes un fichier, ajoute-le à la liste de `sw.js`. Pour lancer l'appli en local, il suffit d'ouvrir `index.html`.
 
 Projet personnel réalisé avec l'aide de Claude, inspiré du jeu de société traditionnel. Sans lien avec les éditeurs de jeux du commerce.
