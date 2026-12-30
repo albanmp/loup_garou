@@ -1,3 +1,5 @@
+<img src="icon-192.png" alt="Icône de Loup-garou : une tête de loup devant la pleine lune" width="96">
+
 # Loup-garou à un téléphone
 
 Le jeu du loup-garou entre amis, avec **un seul téléphone** qui circule autour de la table. L'appli distribue les rôles en secret et guide le meneur, nuit après nuit.
@@ -5,6 +7,8 @@ Le jeu du loup-garou entre amis, avec **un seul téléphone** qui circule autour
 ## ▶ [Lancer l'appli](https://albanmp.github.io/loup-garou/)
 
 Rien à installer : la page s'ouvre dans Safari, Chrome ou tout autre navigateur récent.
+
+Pour avoir l'icône sur ton téléphone : menu de partage de Safari ou menu ⋮ de Chrome, puis **Ajouter à l'écran d'accueil**.
 
 ## Comment jouer
 
@@ -38,6 +42,6 @@ Les pseudos, les photos et la partie en cours sont enregistrés uniquement dans 
 
 ## Technique
 
-Tout tient dans `index.html` : HTML, CSS et JavaScript, sans dépendance ni étape de compilation. Seules les polices viennent de Google Fonts. Pour lancer l'appli en local, il suffit d'ouvrir ce fichier.
+Tout tient dans `index.html` : HTML, CSS et JavaScript, sans dépendance ni étape de compilation. L'icône et `manifest.webmanifest` servent à l'ajout sur l'écran d'accueil. Seules les polices viennent de Google Fonts. Pour lancer l'appli en local, il suffit d'ouvrir ce fichier.
 
 Projet personnel réalisé avec l'aide de Claude, inspiré du jeu de société traditionnel. Sans lien avec les éditeurs de jeux du commerce.
