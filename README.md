@@ -2,7 +2,7 @@
 
 # Loup-garou à un téléphone
 
-Le jeu du loup-garou entre amis, avec **un seul téléphone** qui circule autour de la table. L'appli distribue les rôles en secret et guide le meneur, nuit après nuit.
+Le jeu du loup-garou entre amis, avec **un seul téléphone** qui circule autour de la table. L'appli distribue les rôles en secret, puis la partie se joue avec ou sans meneur.
 
 ## ▶ [Lancer l'appli](https://albanmp.github.io/loup_garou/)
 
@@ -12,7 +12,15 @@ Pour avoir l'icône sur ton téléphone : menu de partage de Safari ou menu ⋮ 
 
 Après une première ouverture avec internet, le jeu fonctionne **hors ligne**.
 
-## Comment jouer
+## Trois façons de jouer
+
+- **Avec meneur** : une personne ne joue pas, garde le téléphone et mène la partie avec l'aide de l'appli.
+- **Sans meneur, en cercle** : tout le monde joue. La nuit et pour chaque vote, le téléphone fait le tour, dans l'ordre des places.
+- **Sans meneur, isoloir** : tout le monde joue. Le téléphone reste à l'écart, et chacun va y jouer et voter seul.
+
+Sans meneur, chaque joueur répond à une question la nuit, avec ou sans pouvoir, pour que rien ne trahisse son rôle. Le jour, un temps de réflexion réglable précède le vote secret.
+
+## Comment jouer avec un meneur
 
 1. **Les cartes** : le meneur choisit le nombre de joueurs (4 à 24) et les rôles, ou part d'une composition proposée.
 2. **Les joueurs** : chacun s'inscrit avec un pseudo et une photo, ou un portrait de villageois. Inscrivez-vous dans l'ordre des places autour de la table.
@@ -20,7 +28,6 @@ Après une première ouverture avec internet, le jeu fonctionne **hors ligne**.
 4. **La distribution** : le téléphone passe de main en main, et la carte ne s'affiche que tant que le doigt reste posé dessus.
 5. **La partie** : l'appli donne au meneur les textes à lire, applique les pouvoirs et détecte la victoire.
 
-Le meneur ne joue pas.
 
 ## Les rôles
 
