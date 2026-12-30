@@ -1,7 +1,8 @@
 /* Jeu hors ligne : tout est mis en cache à la première visite.
    En ligne, la version la plus récente est toujours demandée d'abord. */
-const CACHE = 'loup-garou-v2';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192-v3.png', 'icon-512-v3.png', 'apple-touch-icon-v3.png',
+const CACHE = 'loup-garou-v3';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192-v4.png', 'icon-512-v4.png',
+  'icon-plein-192-v4.png', 'icon-plein-512-v4.png', 'apple-touch-icon-v4.png',
   'fonts/alegreya-sans-latin-400-normal.woff2', 'fonts/alegreya-sans-latin-500-normal.woff2',
   'fonts/alegreya-sans-latin-700-normal.woff2', 'fonts/alegreya-sans-latin-800-normal.woff2',
   'fonts/grenze-gotisch-latin-700-normal.woff2'];
