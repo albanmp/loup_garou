@@ -1,4 +1,4 @@
-<img src="icon-192.png" alt="Icône de Loup-garou : un visage mi-villageois, mi-loup" width="96">
+<img src="icon-192-v3.png" alt="Icône de Loup-garou : un visage mi-villageois, mi-loup" width="96">
 
 # Loup-garou à un téléphone
 
