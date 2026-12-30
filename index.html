@@ -93,6 +93,8 @@ main{flex:1;width:min(100%,560px);margin:0 auto;padding:10px 16px 24px;display:f
 .ring::before{content:"";position:absolute;inset:9%;border-radius:50%;border:2px dashed var(--line)}
 .clock{font:700 68px/1 "Grenze Gotisch",serif;font-variant-numeric:tabular-nums}
 .pgrip{flex:none;width:26px;height:56px;touch-action:none;cursor:grab;background:radial-gradient(circle,var(--mut) 1.8px,transparent 2.1px) center/9px 10px}.drag.row{padding:8px 12px;border-radius:12px;border:0}#plist .over{box-shadow:0 0 0 2px var(--ink);border-radius:10px}#plist .from{opacity:.3}
+.opts{display:grid;margin:8px 0 14px}.opt{display:flex;align-items:center;gap:12px;text-align:left;background:none;border-radius:0;border-top:1px solid var(--line);padding:9px 2px}.opt span{display:grid;line-height:1.25}.opt small{font-size:15px;font-weight:500;color:var(--mut)}.opt i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--mut)}.opt.on i{border:7px solid var(--acc);background:var(--ink)}
+.vol{display:grid;gap:4px}.vol input{width:100%;height:44px;accent-color:var(--acc);margin:0}
 .swipe{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin:0 -16px;padding-inline:16px}
 .swipe .card{flex:0 0 min(86%,330px);scroll-snap-align:center;margin:0}
 .sheet{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;display:flex;flex-direction:column}
@@ -234,7 +236,7 @@ const autoD=r=>(S.game&&S.scr!=='cards'?S.game.auto:S.opts.auto)==='commando'?AC
 const isAuto=()=>S.game&&S.scr!=='cards'?!!S.game.auto:!!S.opts.auto;
 const card=(r,x='')=>`<article class="card" style="--c:${CAMP[R[r].c][1]};--k:${CAMP[R[r].c][2]}">${pic(r,'','-45 -14 190 126')}<div><span class="sm">${CAMP[R[r].c][0]}</span><h2>${R[r].n}</h2><p>${isAuto()&&autoD(r)||R[r].d}</p>${isAuto()?'':`<p class="sm"><b>Réveil :</b> ${R[r].w}</p>`}${x}</div></article>`;
 /* ---------- État ---------- */
-let S={v:1,scr:'home',players:[],comp:null,target:8,opts:{mayor:true,reveal:true,sound:true,hoax:false,auto:false,think:3,drill:10},games:0,game:null,form:null,sheet:null,guideAll:false,seq:0};
+let S={v:1,scr:'home',players:[],comp:null,target:8,opts:{mayor:true,reveal:true,sound:true,hoax:false,auto:false,think:3,drill:10,voice:'conteur',volV:90,amb:'pluie',volA:50},games:0,game:null,form:null,sheet:null,guideAll:false,seq:0};
 let undo=[],toastT=0,shown=false;
 const KEY='loupgarou-un-telephone';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
@@ -289,7 +291,7 @@ function startNight(){const g=G();if(g.auto&&g.auto!=='commando')return autoNigh
   if(g.night%2===0){if(g.hoax&&g.comp.loupblanc)g.steps.push('~loupblanc');else add('loupblanc',['loupblanc'])}
   add('sorciere',['sorciere']);
   if(holder('flute')&&g.alive[holder('flute')])g.steps.push('flute','charmes');else add('flute',['flute']);
-  g.n.check=g.steps.some(x=>/voleur/.test(x));if(g.auto){g.n.check||=g.steps.some(x=>/cupidon|flute/.test(x));g.steps=g.steps.filter(x=>x!=='amoureux'&&x!=='charmes');g.c={st:'debut'}}g.steps.push('fin');snd('night')}
+  g.n.check=g.steps.some(x=>/voleur/.test(x));if(g.auto){g.n.check||=g.steps.some(x=>/cupidon|flute/.test(x));g.steps=g.steps.filter(x=>x!=='amoureux'&&x!=='charmes');g.c={st:'debut'}}g.steps.push('fin');if(!g.auto)snd('night')}
 const cands=st=>living().filter(NIGHT[st].f||(()=>true));
 const need=st=>Math.min(NIGHT[st].k||0,cands(st).length);
 function applyStep(){const g=G(),st=g.steps[g.si],s=g.sel,a=s[0];
@@ -312,7 +314,7 @@ function kill(id,why){const g=G();if(!g.alive[id])return;const r=role(id);g.aliv
 function dawn(){const g=G(),n=g.n;g.phase='dawn';g.deaths=[];g.note='';g.after='day';
   if(n.victim&&n.prot!==n.victim&&!n.save){if(role(n.victim)==='ancien'&&g.elder){g.elder=false;log('L’Ancien résiste à l’attaque.')}else kill(n.victim,'loups')}
   if(n.white)kill(n.white,'white');if(n.poison)kill(n.poison,'poison');
-  const o=holder('ours');g.growl=!!(o&&g.alive[o]&&!g.noPow&&neigh(o).some(i=>wolf(role(i))));if(!g.deaths.length)log('Personne ne meurt.');snd('dawn')}
+  const o=holder('ours');g.growl=!!(o&&g.alive[o]&&!g.noPow&&neigh(o).some(i=>wolf(role(i))));if(!g.deaths.length)log('Personne ne meurt.');if(g.auto){const d=say('matin'+Math.min(2,g.deaths.length),'Le jour se lève. Ouvrez tous les yeux.');if(g.growl)setTimeout(()=>{if(S.game===g&&g.phase==='dawn')say('ours')},d+700)}else snd('dawn')}
 function winner(){const g=G(),a=living(),w=a.filter(i=>wolf(role(i)));if(!a.length)return g.hoax?'supercherie':'personne';
   const l=g.lovers;if(l.length===2&&a.length===2&&l.every(i=>g.alive[i])&&R[role(l[0])].c!==R[role(l[1])].c)return'amoureux';
   const f=holder('flute');if(f&&g.alive[f]&&a.every(i=>i===f||g.charm.includes(i)))return'flute';
@@ -320,7 +322,7 @@ function winner(){const g=G(),a=living(),w=a.filter(i=>wolf(role(i)));if(!a.leng
   if(w.length===a.length&&!a.some(i=>role(i)==='loupblanc'))return'loups';return null}
 const WIN={village:'Le village a gagné',loups:'Les loups ont gagné',amoureux:'Les amoureux ont gagné',flute:'Le Joueur de flûte a gagné',loupblanc:'Le Loup blanc a gagné',personne:'Personne n’a survécu',demasque:'Supercherie démasquée, le village a gagné',supercherie:'La supercherie a triomphé',arret:'Partie arrêtée'};
 const winners=()=>{const g=G();return g.order.filter(i=>g.win==='amoureux'?g.lovers.includes(i):['village','demasque'].includes(g.win)?R[role(i)].c===V:g.win==='loups'?role(i)==='loup':role(i)===g.win)};
-function finish(w){const g=G();if(g.phase==='pass')g.phase=g.pass.back;log(WIN[w]+'.');g.win=w;g.phase='end';snd('end')}
+function finish(w){const g=G();if(g.phase==='pass')g.phase=g.pass.back;log(WIN[w]+'.');g.win=w;g.phase='end';if(g.auto&&w!=='arret')say('fin-'+w);else snd('end')}
 function advance(){const g=G();g.sel=[];let i=g.pend.findIndex(p=>p.k==='hunter');
   if(i>=0){g.who=g.pend.splice(i,1)[0].id;if(living().length){g.phase='hunter';return}}
   const w=winner();if(w)return finish(w);
@@ -328,11 +330,11 @@ function advance(){const g=G();g.sel=[];let i=g.pend.findIndex(p=>p.k==='hunter'
   if(g.after==='night')return startNight();
   if(g.n.check){g.n.check=false;startPass(living(),'review');return}
   if(!g.mayorDone){g.phase='elect';return}toDebate()}
-function toDebate(){const g=G();g.sel=[];if(g.auto){g.phase='talk';g.left=S.opts.think*60;g.end=Date.now()+g.left*1000;return}g.phase='debate'}
+function toDebate(){const g=G();g.sel=[];if(g.auto){say('debat');g.phase='talk';g.left=S.opts.think*60;g.end=Date.now()+g.left*1000;return}g.phase='debate'}
 function condemn(id,why='vote'){const g=G();g.phase='verdict';g.after='night';g.deaths=[];g.note='';g.sel=[];
   if(!id){g.note='Le village n’élimine personne aujourd’hui.';log('Le village n’élimine personne.')}
   else if(why==='vote'&&role(id)==='idiot'&&!g.idiot&&!g.noPow){g.idiot=true;g.note=`${P(id).name} est l’Idiot du village ! Il est gracié, mais ne vote plus.`;log(`${nm(id)}, Idiot du village, est gracié.`)}
-  else kill(id,why);snd('v')}
+  else kill(id,why);if(g.auto&&g.deaths.length)say('verdict');else snd('v')}
 /* ---------- Sans meneur ---------- */
 /* Le téléphone fait le tour du cercle : g.tour={k:'night',q,i,open,done,msg} ; i=-1 = écran d'annonce */
 const WAIT=6;
@@ -340,7 +342,7 @@ function startTour(k){const g=G();let q=living();
   const s=(g.turn||0)%q.length;g.turn=(g.turn||0)+1;q=[...q.slice(s),...q.slice(0,s)];g.tour={k,q,i:-1,open:false,done:false,msg:''};g.sel=[];g.phase='tour'}
 function autoNight(){const g=G();g.night++;g.n={};g.wake={...g.roles};g.w={};
   const thief=g.comp.voleur&&!g.noPow&&(living().some(i=>role(i)==='voleur')||!S.opts.reveal);
-  g.n.check=!!(thief||(g.night===1&&g.comp.cupidon));startTour('night');snd('night')}
+  g.n.check=!!(thief||(g.night===1&&g.comp.cupidon));startTour('night')}
 /* Rôle joué cette nuit : un rôle sans action possible joue comme un villageois */
 const plays=i=>{const g=G(),r=wk(i);if(R[r].c===V&&g.noPow)return'villageois';if((r==='renard'&&g.foxOut)||(r==='cupidon'&&g.night>1))return'villageois';if(r==='flute'&&!cands('flute').length)return'villageois';
   return['loup','loupblanc','voyante','sorciere','voleur','cupidon','salvateur','corbeau','renard','flute','petitefille'].includes(r)?r:'villageois'};
@@ -379,19 +381,42 @@ function endTour(){const g=G(),c=top1(count(Object.entries(g.w).filter(([,x])=>x
 let lock=null;
 const awake=()=>{try{navigator.wakeLock?.request('screen').then(l=>lock=l).catch(()=>{})}catch{}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.scr==='game'&&S.game?.auto)awake()});
-const canSay='speechSynthesis'in window;
-function say(t){if(!canSay)return;try{const u=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices().filter(v=>/^fr/i.test(v.lang));u.lang='fr-FR';u.rate=.92;const x=v.find(v=>v.localService)||v[0];if(x)u.voice=x;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}}
+/* Voix et fonds sonores (dossier sons/). Une voix = un seul fichier mp3, découpé selon sons/voix.json : {voix:{'loups-0':[début,octets,durée]}} */
+const VOICES={conteur:['Le conteur','Grave et posée'],conteuse:['La conteuse','Claire et expressive'],veilleur:['Le veilleur','Masculine, plus vive'],veilleuse:['La veilleuse','Féminine, calme et basse'],'':['Aucune voix','L’écran affiche les appels']};
+const AMBS={pluie:['Pluie','La plus efficace pour couvrir les pas'],orage:['Orage','Forte pluie et tonnerre au loin'],riviere:['Rivière','Un courant continu'],feu:['Feu de camp','Crépitements et braises'],foret:['Forêt la nuit','Vent, grillons et chouette'],tambours:['Tambours','Sombre et tendu, couvre moins les pas'],'':['Aucun fond','Silence complet']};
+const AU={raw:{},amb:{},last:{}};
+function audio(){try{ac??=new AudioContext();ac.resume();if(!AU.gV){const c=ac.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=6;c.connect(ac.destination);AU.gV=ac.createGain();AU.gA=ac.createGain();AU.gA.gain.value=0;AU.gV.connect(c);AU.gA.connect(c);AU.gV.gain.value=S.opts.volV/100*1.6}return ac}catch{return null}}
+const getBuf=u=>fetch(u).then(x=>{if(!x.ok)throw 0;return x.arrayBuffer()});
+const loadIndex=()=>AU.ixp??=fetch('sons/voix.json').then(x=>x.json()).then(x=>AU.ix=x).catch(()=>{AU.ixp=null});
+const loadVoice=v=>v?AU.raw[v]??=getBuf(`sons/voix-${v}.mp3`).then(b=>(AU.raw[v].ok=true,b)).catch(()=>{delete AU.raw[v];return null}):Promise.resolve(null);
+const loadAmb=a=>a?AU.amb[a]??=getBuf(`sons/${a}.mp3`).then(b=>audio().decodeAudioData(b)).catch(()=>{delete AU.amb[a];return null}):Promise.resolve(null);
+const preload=()=>{loadIndex();loadVoice(S.opts.voice)};
+/* Voix du téléphone, en secours si les enregistrements ne se chargent pas */
+function robot(t){if(!t||!('speechSynthesis'in window))return;try{const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=.92;u.volume=S.opts.volV/100;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}}
+function hush(){AU.job=(AU.job||0)+1;try{AU.src?.stop()}catch{}AU.src=null;AU.duck=0;try{speechSynthesis.cancel()}catch{}}
+/* Dit une phrase au hasard parmi les variantes d'un moment du jeu ; renvoie sa durée en ms */
+function say(k,back='',after=0){hush();const v=S.opts.voice;if(!v)return 0;const ix=AU.ix?.[v],job=AU.job;
+  if(!ix||!audio()){robot(back);preload();return back?3500:0}
+  const c=Object.keys(ix).filter(x=>x.slice(0,x.lastIndexOf('-'))===k);if(!c.length)return 0;const p=c.length>1?c.filter(x=>x!==AU.last[k]):c,id=p[rnd(p.length)];AU.last[k]=id;
+  const [o,n,d]=ix[id];loadVoice(v).then(b=>b?ac.decodeAudioData(b.slice(o,o+n)):Promise.reject()).then(b=>{if(job!==AU.job)return;const q=ac.createBufferSource();q.buffer=b;q.connect(AU.gV);const t=ac.currentTime+after/1000+.05;q.start(t);AU.src=q;AU.duck=Date.now()+after+b.duration*1000;mix()}).catch(()=>{if(job===AU.job)robot(back)});
+  return d*1000+after}
+/* Fond sonore : la nuit sans meneur, ou pendant l'écoute dans les réglages ; il baisse quand la voix parle */
+function mix(){const g=S.game,on=S.opts.amb&&(S.scr==='son'?AU.pre:S.scr==='game'&&g?.auto&&((g.phase==='night'&&g.c&&g.c.st!=='debut')||(g.phase==='tour'&&g.tour.i>=0)));
+  if(on&&AU.on!==S.opts.amb){const a=S.opts.amb;if(!audio())return;AU.on=a;try{AU.loop?.stop()}catch{}AU.loop=null;loadAmb(a).then(b=>{if(AU.on!==a)return;if(!b){AU.on=null;AU.wait=Date.now()+5000;return}const q=ac.createBufferSource();q.buffer=b;q.loop=true;q.loopStart=.25;q.loopEnd=48.25;q.connect(AU.gA);q.start(0,.25+Math.random()*40);AU.loop=q})}
+  if(!AU.gA)return;const v=on?S.opts.volA/100*1.5*(AU.duck>Date.now()?.4:1):0;AU.gA.gain.setTargetAtTime(v,ac.currentTime,on?.25:.6);AU.gV.gain.setTargetAtTime(S.opts.volV/100*1.6,ac.currentTime,.05);
+  if(!on&&AU.on){const l=AU.loop;AU.on=null;AU.loop=null;try{l?.stop(ac.currentTime+3)}catch{}}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AU.gA)ac.resume()});
 const CALL={cupidon:'Cupidon, réveille-toi et viens au milieu.',voleur:'Voleur, réveille-toi et viens au milieu.',voyante:'Voyante, réveille-toi et viens au milieu.',renard:'Renard, réveille-toi et viens au milieu.',corbeau:'Corbeau, réveille-toi et viens au milieu.',salvateur:'Salvateur, réveille-toi et viens au milieu.',loups:'Loups-garous, réveillez-vous et venez ensemble au milieu.',loupblanc:'Loup blanc, réveille-toi et viens au milieu.',sorciere:'Sorcière, réveille-toi et viens au milieu.',flute:'Joueur de flûte, réveille-toi et viens au milieu.'};
 const cStep=()=>G().steps[G().si].replace('~',''), sleeps=st=>NIGHT[st].t+(st==='loups'?' se rendorment.':' se rendort.');
 /* Rôle mort et gardé secret, ou loups absents : l'appel a lieu quand même */
 const empty=()=>{const g=G();return g.steps[g.si][0]==='~'||(g.hoax&&cStep()==='loups')};
-function cCall(){const g=G();if(g.steps[g.si]==='fin'){say('Le jour se lève. Ouvrez tous les yeux.');g.c=null;applyStep();return}
-  g.c={st:'call',at:Date.now()+S.opts.drill*1000,rang:false};if(empty())g.c.end=g.c.at+4000+rnd(8000);say(CALL[cStep()])}
-function cSleep(){const g=G(),st=cStep();if(g.steps[g.si][0]==='~'){g.si++;g.sel=[]}else applyStep();g.c={st:'sleep',at:Date.now()+S.opts.drill*1000,prev:st};say(sleeps(st))}
-function cBeat(g){const c=g.c;if(!c||S.sheet)return;const n=Date.now(),l=Math.max(0,Math.ceil((c.at-n)/1000)),k=$('#clock');if((c.st==='call'||c.st==='sleep')&&k)k.textContent=l||(c.st==='call'?'À toi !':'');
+function cCall(){const g=G();if(g.steps[g.si]==='fin'){g.c=null;applyStep();return}
+  g.c={st:'call',at:Date.now()+S.opts.drill*1000+say(cStep(),CALL[cStep()]),rang:false};if(empty())g.c.end=g.c.at+4000+rnd(8000)}
+function cSleep(){const g=G(),st=cStep();if(g.steps[g.si][0]==='~'){g.si++;g.sel=[]}else applyStep();g.c={st:'sleep',at:Date.now()+S.opts.drill*1000+say(st+'-fin',sleeps(st)),prev:st}}
+function cBeat(g){const c=g.c;if(!c||S.sheet)return;const n=Date.now(),l=Math.max(0,Math.ceil((c.at-n)/1000)),k=$('#clock');if((c.st==='call'||c.st==='sleep')&&k)k.textContent=Math.min(l,S.opts.drill)||(c.st==='call'?'À toi !':'');
   if(c.st==='sleep'&&!l){cCall();render()}
-  else if(c.st==='call'&&!l){const b=$('#cgo');if(b)b.disabled=false;if(!c.rang){c.rang=true;c.re=n+15000;snd('dawn')}
-    if(c.end){if(n>=c.end){if(g.hoax&&cStep()==='loups'){const a=living();g.sel=[a[rnd(a.length)]]}cSleep();render()}}else if(n>=c.re){c.re=n+15000;say(CALL[cStep()])}}}
+  else if(c.st==='call'&&!l){const b=$('#cgo');if(b)b.disabled=false;if(!c.rang){c.rang=true;c.re=n+20000;snd('dawn')}
+    if(c.end){if(n>=c.end){if(g.hoax&&cStep()==='loups'){const a=living();g.sel=[a[rnd(a.length)]]}cSleep();render()}}else if(n>=c.re){c.re=n+20000;say(cStep(),CALL[cStep()])}}}
 function cView(g){const c=g.c,h=headP('Nuit '+g.night);
   if(c.st==='debut')return h+`<main class="mid">${MOON}<h1>Nuit ${g.night}</h1><p class="say">Posez le téléphone au milieu, volume fort. Fermez tous les yeux, et ne les ouvrez que si votre rôle est appelé.</p></main>`+bar(go('cGo','Tout le monde est prêt'));
   if(c.st==='sleep')return h+`<main class="mid">${MOON}<h2>${c.prev?sleeps(c.prev):'Le village s’endort.'}</h2><div class="clock" id="clock"></div></main>`;
@@ -427,6 +452,11 @@ ${b('','Avec meneur','Une personne ne joue pas : elle lit les textes, appelle le
 ${b('cercle','Sans meneur, en cercle','Tout le monde joue. Le téléphone passe de main en main, dans l’ordre des places.',pic('villageois'))}
 ${b('isoloir','Sans meneur, isoloir','Tout le monde joue. Le téléphone reste à l’écart, et chacun va le voir à son tour.',pic('voleur'))}
 ${b('commando','Sans meneur, commando','Tout le monde joue. Le téléphone reste au milieu et appelle les rôles à voix haute. Seul le rôle appelé vient, les autres gardent les yeux fermés.',pic('salvateur'))}</main>`},
+son(){const pick=(o,cur,a)=>Object.entries(o).map(([k,[n,x]])=>`<button class="opt ${cur===k?'on':''}" data-a="${a}" data-v="${k}" role="radio" aria-checked="${cur===k}"><i></i><span><b>${n}</b><small>${x}</small></span></button>`).join(''),sl=(id,v,t,on)=>`<label class="vol" for="${id}"><span class="row sp"><b>${t}</b><output id="${id}o">${v} %</output></span><input type="range" id="${id}" min="0" max="100" step="5" value="${v}" ${on?'':'disabled'}></label>`;
+  return top_('Retour','sonBack','Voix et fond sonore')+`<main><p class="mut">Touche une voix ou un fond pour l’écouter. Les deux jouent ensemble, pour régler l’équilibre.</p>
+<div><h2>La voix</h2><div class="opts" role="radiogroup" aria-label="Voix">${pick(VOICES,S.opts.voice,'setV')}</div>${sl('volV',S.opts.volV,'Intensité de la voix',S.opts.voice)}</div>
+<div><h2>Le fond sonore</h2><div class="opts" role="radiogroup" aria-label="Fond sonore">${pick(AMBS,S.opts.amb,'setA')}</div>${sl('volA',S.opts.volA,'Intensité du fond',S.opts.amb)}</div>
+<p class="mut sm">Mets aussi le volume du téléphone au maximum. Pose-le sur un support dur, ou relie-le à une enceinte.</p></main>`+bar(go('sonBack','C’est réglé')+'<button class="ghost" data-a="sonStop">Arrêter l’écoute</button>')},
 cards(){const t=total(),d=S.target-t;return top_('Accueil','home','Les cartes')+`<main>
 <div class="row sp"><b>${S.opts.auto?({isoloir:'Sans meneur, isoloir',commando:'Sans meneur, commando'})[S.opts.auto]||'Sans meneur, en cercle':'Partie avec meneur'}</b><button class="ghost" data-a="mode">Changer</button></div>
 <div class="row sp"><div><h2>Combien de joueurs ?</h2><p class="mut sm">${S.opts.auto?'Tout le monde joue':'Sans compter le meneur'}</p></div><div class="step"><button data-a="tgt" data-v="-1" aria-label="Un joueur de moins">−</button><b>${S.target}</b><button data-a="tgt" data-v="1" aria-label="Un joueur de plus">+</button></div></div>
@@ -436,7 +466,7 @@ cards(){const t=total(),d=S.target-t;return top_('Accueil','home','Les cartes')+
 <label class="row sp">Élire un Maire <button data-a="opt" data-v="mayor" class="tog ghost ${S.opts.mayor?'on':''}">${S.opts.mayor?'Oui':'Non'}</button></label>
 <label class="row sp">Révéler le rôle des morts <button data-a="opt" data-v="reveal" class="tog ghost ${S.opts.reveal?'on':''}">${S.opts.reveal?'Oui':'Non'}</button></label>
 <div class="row sp"><span>Supercherie surprise</span><button data-a="opt" data-v="hoax" aria-label="Supercherie surprise" class="tog ghost ${S.opts.hoax?'on':''}">${S.opts.hoax?'Oui':'Non'}</button></div>
-${S.opts.auto?`<div class="row sp"><span>Temps de réflexion<br><span class="mut sm">Le débat, chaque jour</span></span><div class="step"><button class="ghost" data-a="think" data-v="-1" aria-label="Moins de temps">−</button><b style="width:66px">${S.opts.think} min</b><button class="ghost" data-a="think" data-v="1" aria-label="Plus de temps">+</button></div></div>${S.opts.auto==='commando'?`<div class="row sp"><span>Chrono commando<br><span class="mut sm">Pour venir au milieu, puis regagner sa place</span></span><div class="step"><button class="ghost" data-a="drill" data-v="-5" aria-label="Moins de temps">−</button><b style="width:66px">${S.opts.drill} s</b><button class="ghost" data-a="drill" data-v="5" aria-label="Plus de temps">+</button></div></div>`:''}`:''}</div></main>`
+${S.opts.auto?`<div class="row sp"><span>Temps de réflexion<br><span class="mut sm">Le débat, chaque jour</span></span><div class="step"><button class="ghost" data-a="think" data-v="-1" aria-label="Moins de temps">−</button><b style="width:66px">${S.opts.think} min</b><button class="ghost" data-a="think" data-v="1" aria-label="Plus de temps">+</button></div></div>${S.opts.auto?'<div class="row sp"><span>Voix et fond sonore</span><button class="ghost" data-a="son">Régler</button></div>':''}${S.opts.auto==='commando'?`<div class="row sp"><span>Chrono commando<br><span class="mut sm">Pour venir au milieu, puis regagner sa place</span></span><div class="step"><button class="ghost" data-a="drill" data-v="-5" aria-label="Moins de temps">−</button><b style="width:66px">${S.opts.drill} s</b><button class="ghost" data-a="drill" data-v="5" aria-label="Plus de temps">+</button></div></div>`:''}`:''}</div></main>`
 +bar(`<p class="row sp sm"><b>${plur(t,'carte')} pour ${plur(S.target,'joueur')}</b><span class="mut">${balance()}</span></p>${d>0?`<button data-a="fill">Compléter avec ${plur(d,'villageois').replace('oiss','ois')}</button>`:d<0?`<p class="sm">Retire ${plur(-d,'carte')} ou ajoute des joueurs.</p>`:''}${go('players','Continuer vers les joueurs',d?'disabled':'')}`)},
 players(){const a=act(),t=total(),ok=a.length===t&&t>=4;return top_('Cartes','cards','Les joueurs','Accueil','home')+`<main>
 <div><h2>${a.length?plur(a.length,'joueur')+' à table':'Qui joue ce soir ?'}</h2><p class="mut">${S.games?'Avant la revanche, ajoute, retire ou mets en pause qui tu veux.':'Fais passer le téléphone : chacun s’inscrit, dans l’ordre des places autour de la table.'}</p></div>
@@ -469,7 +499,7 @@ pass(g){const p=g.pass,i=p.q[p.i];
   if(!p.open&&p.why==='review'&&booth()&&!p.who)return headP('Carte secrète')+who(p.q,p.i,'<p class="say">Il s’est peut-être passé quelque chose cette nuit. Viens regarder à nouveau ta carte.</p>');
   if(!p.open)return headP('Carte secrète')+`<main class="mid">${p.q.length>1?`<p class="mut">Carte ${p.i+1} sur ${p.q.length}</p>`:''}${p.why==='review'?`<p class="say">${g.auto?'Il s’est peut-être passé quelque chose cette nuit. Chacun regarde à nouveau sa carte, en silence.':'Le Voleur est peut-être passé cette nuit. Chacun regarde à nouveau sa carte.'}</p>`:''}${p.who?'':'<p style="font-size:20px">Passe le téléphone à</p>'}${avatar(P(i),'big')}<h1>${nm(i)}</h1></main>`+bar(go('open','C’est moi')+(p.who?'<button class="ghost" data-a="notMe">Ce n’est pas moi</button>':'')+(p.why==='one'?`<button class="ghost" data-a="passBack">${g.auto?'Annuler':'Retour au meneur'}</button>`:''));
   return headP('Carte secrète')+`<main class="mid"><p>${nm(i)}, garde le doigt posé sur la carte pour la voir.</p><button class="hold" id="hold" aria-label="Maintenir pour voir ton rôle">${BACK}</button></main>`+bar(go('nextDeal',p.i+1<p.q.length?'J’ai vu, je cache et je passe':'J’ai vu, je cache',p.seen?'':'disabled'))},
-ready(g){if(g.auto)return headP('Le village est prêt')+`<main class="mid"><h1>Tout le monde a sa carte</h1>${ring(g.order,0,[],'<p>Restez assis dans cet ordre.</p>')}<p>${booth()?'La nuit, le téléphone reste à l’écart, dans une autre pièce ou dans un coin. Chacun y va seul et':cmd()?'La nuit, le téléphone reste au milieu et appelle les rôles à voix haute. Seul le rôle appelé ouvre les yeux et vient jouer.':'La nuit, le téléphone fait le tour en silence. Chacun'}${cmd()?'</p><p hidden>':''} répond à une question, avec ou sans pouvoir, pour ne rien trahir.</p>${g.canHoax?'<p class="say">Attention : il se peut qu’il n’y ait aucun loup parmi vous. Le jour, vous pouvez dénoncer la supercherie. Si vous avez raison, le village gagne. Sinon, l’accusateur est éliminé.</p>':''}</main>`+bar(go('begin','Commencer la première nuit')+(cmd()?'<button class="ghost" data-a="voice">Tester la voix</button>':'')+'<button class="ghost" data-a="guide">Lire les rôles ensemble</button>');return headP('Au meneur')+`<main class="mid"><h1>Tout le monde a sa carte</h1><p>Rends le téléphone au meneur. La suite n’est que pour lui.</p>${g.canHoax?'<p class="say">« Attention : il se peut qu’il n’y ait aucun loup parmi vous. Le jour, vous pouvez dénoncer la supercherie. Si vous avez raison, le village gagne. Sinon, l’accusateur est éliminé. »</p>':''}</main>`+bar(go('begin','Je suis le meneur, commencer')+'<button class="ghost" data-a="sheet" data-v="peek">Revoir une carte</button><button class="ghost" data-a="guide">Présenter les rôles d’abord</button>')},
+ready(g){if(g.auto)return headP('Le village est prêt')+`<main class="mid"><h1>Tout le monde a sa carte</h1>${ring(g.order,0,[],'<p>Restez assis dans cet ordre.</p>')}<p>${booth()?'La nuit, le téléphone reste à l’écart, dans une autre pièce ou dans un coin. Chacun y va seul et':cmd()?'La nuit, le téléphone reste au milieu et appelle les rôles à voix haute. Seul le rôle appelé ouvre les yeux et vient jouer.':'La nuit, le téléphone fait le tour en silence. Chacun'}${cmd()?'</p><p hidden>':''} répond à une question, avec ou sans pouvoir, pour ne rien trahir.</p>${g.canHoax?'<p class="say">Attention : il se peut qu’il n’y ait aucun loup parmi vous. Le jour, vous pouvez dénoncer la supercherie. Si vous avez raison, le village gagne. Sinon, l’accusateur est éliminé.</p>':''}</main>`+bar(go('begin','Commencer la première nuit')+'<button class="ghost" data-a="son">Régler la voix et le fond sonore</button>'+'<button class="ghost" data-a="guide">Lire les rôles ensemble</button>');return headP('Au meneur')+`<main class="mid"><h1>Tout le monde a sa carte</h1><p>Rends le téléphone au meneur. La suite n’est que pour lui.</p>${g.canHoax?'<p class="say">« Attention : il se peut qu’il n’y ait aucun loup parmi vous. Le jour, vous pouvez dénoncer la supercherie. Si vous avez raison, le village gagne. Sinon, l’accusateur est éliminé. »</p>':''}</main>`+bar(go('begin','Je suis le meneur, commencer')+'<button class="ghost" data-a="sheet" data-v="peek">Revoir une carte</button><button class="ghost" data-a="guide">Présenter les rôles d’abord</button>')},
 night(g){if(g.auto)return cView(g);let st=g.steps[g.si];const gh=st[0]==='~';if(gh)st=st.slice(1);const h=head_('Nuit '+g.night);
   const nav=(t,ok=true)=>bar(go('step',t,ok?'':'disabled'));
   if(st==='debut')return h+`<main class="mid">${MOON}<h1>Nuit ${g.night}</h1><p class="say">« La nuit tombe. Tout le village ferme les yeux et s’endort. »</p>${g.hoax&&g.night===1?'<div class="box"><b>Secret du meneur : il n’y a aucun loup !</b><p>Joue le jeu comme si de rien n’était. Chaque nuit, tu choisiras toi-même la victime. Si le village ne comprend pas avant qu’il ne reste que deux survivants, tu gagnes.</p></div>':''}</main>`+nav('Tout le monde dort');
@@ -515,7 +545,7 @@ const story=()=>{const o={};G().log.forEach(l=>(o[l.t]??=[]).push(l.x));return`<
 const MOON='<svg viewBox="0 0 100 100" width="150" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fbe6c6"/><path d="M50 4A46 46 0 0 1 50 96Q84 50 50 4Z" fill="#eec79a"/><g fill="#dcae83"><circle cx="34" cy="36" r="8"/><circle cx="58" cy="64" r="11"/><circle cx="64" cy="28" r="5"/><circle cx="32" cy="66" r="4"/></g></svg>';
 const BACK=`<svg viewBox="0 0 150 200" width="100%" height="100%" aria-hidden="true"><rect width="150" height="200" fill="#a82318"/><rect x="9" y="9" width="132" height="182" rx="8" fill="none" stroke="#f6e7cf" stroke-width="2"/><circle cx="75" cy="88" r="44" fill="#fbe6c6"/><g transform="translate(37 48) scale(.76)">${WOLF('#5d5561','#cfc3c0','#ffd25e')}</g><text x="75" y="164" text-anchor="middle" fill="#fff3e2" font-size="13" font-family="Alegreya Sans,sans-serif" font-weight="700">Maintiens pour voir</text></svg>`;
 const SHEET={
-amenu:()=>`<main><h2>Menu</h2><button data-a="sheet" data-v="peek">Revoir ma carte</button><button data-a="guide">Description des rôles</button><button data-a="snd">Sons : ${S.opts.sound?'activés':'coupés'}</button><button data-a="sheet" data-v="stop">Arrêter la partie</button><button data-a="home">Menu principal</button></main>`,
+amenu:()=>`<main><h2>Menu</h2><button data-a="sheet" data-v="peek">Revoir ma carte</button><button data-a="guide">Description des rôles</button><button data-a="son">Voix et fond sonore</button><button data-a="sheet" data-v="stop">Arrêter la partie</button><button data-a="home">Menu principal</button></main>`,
 menu:()=>`<main><h2>Menu du meneur</h2><button data-a="sheet" data-v="peek">Revoir une carte oubliée</button><button data-a="sheet" data-v="board">Tableau secret</button><button data-a="sheet" data-v="story">Récit de la partie</button><button data-a="guide">Description des rôles</button><button data-a="snd">Sons : ${S.opts.sound?'activés':'coupés'}</button><button data-a="sheet" data-v="stop">Arrêter la partie</button><button data-a="home">Menu principal</button></main>`,
 board(){const g=G();return`<main><h2>Tableau secret</h2><p class="mut sm">À garder pour toi. Touche « Mort » ou « Vivant » pour corriger une erreur ou un départ.</p><div class="list">${g.order.map(i=>`<div class="row ${g.alive[i]?'':'dead'}">${avatar(P(i))}<div class="g"><b>${nm(i)}</b><p class="sm mut">${[R[role(i)].n,g.mayor===i&&'Maire',g.lovers.includes(i)&&'amoureux',g.charm.includes(i)&&'charmé'].filter(Boolean).join(', ')}</p></div><button class="ghost" data-a="fix" data-v="${i}">${g.alive[i]?'Vivant':'Mort'}</button></div>`).join('')}</div>${holder('sorciere')?`<p class="sm">Sorcière : potion de vie ${g.heal?'disponible':'utilisée'}, poison ${g.poison?'disponible':'utilisé'}.</p>`:''}</main>`},
 story:()=>`<main><h2>Récit</h2>${story()}</main>`,
@@ -528,11 +558,11 @@ function render(){const g=S.game;const day=S.scr==='game'&&g&&['dawn','verdict',
   const old=$('.sheet')?.scrollTop||0;
   $('#app').innerHTML=(VIEW[S.scr]||VIEW.home)()+(S.sheet&&g?`<div class="sheet" role="dialog" aria-modal="true">${top_('Fermer','closeSheet','')}${SHEET[S.sheet.k]()}</div>`:'');
   if(id!==last){scrollTo(0,0);last=id}else if($('.sheet'))$('.sheet').scrollTop=old;
-  save();beat()}
+  if(g?.auto&&S.scr==='game')preload();save();beat()}
 /* Horloge du mode sans meneur : fin du débat, et même durée minimale pour chaque tour de nuit */
-function beat(){const g=S.game;if(S.scr!=='game'||!g?.auto)return;
+function beat(){mix();const g=S.game;if(S.scr!=='game'||!g?.auto)return;
   if(g.phase==='night')return cBeat(g);
-  if(g.phase==='talk'){const c=$('#clock');if(c)c.textContent=mmss();if(g.end&&Date.now()>=g.end&&!S.sheet){snd('end');A.tVote();render();toast('Le temps de réflexion est terminé.')}}
+  if(g.phase==='talk'){const c=$('#clock');if(c)c.textContent=mmss();if(g.end&&Date.now()>=g.end&&!S.sheet){if(!say('temps'))snd('end');A.tVote();render();toast('Le temps de réflexion est terminé.')}}
   const b=$('#val');if(b){const l=Math.ceil((g.tour.t0+WAIT*1000-Date.now())/1000);b.disabled=l>0||!b.dataset.ok;b.textContent=l>0?`Valider (${l})`:'Valider'}}
 setInterval(beat,250);
 function closeGame(){const g=G();if(g?.phase==='end')winners().forEach(i=>{const p=P(i);if(p)p.wins=(p.wins||0)+1});if(g?.phase==='end')S.games++;S.game=null;S.sheet=null;undo=[]}
@@ -545,7 +575,7 @@ function commit(){const f=S.form,n=f.name.trim();if(!n){toast('Entre d’abord u
 /* ---------- Actions ---------- */
 const HIST=new Set(['step','adv','shoot','crownIt','noMayor','cond','goat','quit','nobody','fix','finish','accuse','truth','doubt']);
 const A={
-home(){if(S.game?.phase==='end')closeGame();S.scr='home';S.sheet=null},resume(){S.scr='game'},mode(){S.scr='mode'},setMode(v){S.opts.auto=v;S.scr='cards'},drill(v){S.opts.drill=Math.min(60,Math.max(5,S.opts.drill+ +v))},think(v){S.opts.think=Math.min(15,Math.max(1,S.opts.think+ +v))},cards(){S.scr='cards'},players(){S.scr='players';S.form=null},
+home(){hush();if(S.game?.phase==='end')closeGame();S.scr='home';S.sheet=null},resume(){S.scr='game'},mode(){S.scr='mode'},setMode(v){S.opts.auto=v;if(v)preload();S.scr='cards'},drill(v){S.opts.drill=Math.min(60,Math.max(5,S.opts.drill+ +v))},think(v){S.opts.think=Math.min(15,Math.max(1,S.opts.think+ +v))},cards(){S.scr='cards'},players(){S.scr='players';S.form=null},
 lobby(){closeGame();S.scr='players'},
 guide(){S.back=S.scr;S.scr='guide';S.sheet=null},closeGuide(){S.scr=S.back||'home'},gall(v){S.guideAll=!!v},
 sw(v){const s=$('#sw');s.scrollBy({left:v*(s.firstElementChild.offsetWidth+14),behavior:'smooth'});return 0},
@@ -563,12 +593,15 @@ deal(){toast('');deal()},swp(v){const g=G();if(!g.sel.length){g.sel=[v];return}c
 redeal(){const g=G(),d=shuf(g.order.map(role));g.order.forEach((i,k)=>g.roles[i]=d[k]);g.sel=[];toast('Rôles mélangés.')},assignOk(){toast('');startPass([...G().order],'deal')},
 open(){const p=G().pass;p.open=true;p.seen=false},nextDeal(){const g=G(),p=g.pass;p.i++;p.open=false;p.seen=false;p.who=false;if(p.why==='deal'&&p.i>=p.q.length)g.phase='ready';else if(g.auto&&p.i>=p.q.length)A.passEnd()},
 peek(v){startPass([v],'one')},passBack(){G().phase=G().pass.back},passEnd(){const g=G();g.phase=g.pass.back;if(g.pass.why==='review')advance()},
-quit(){if(G().night){finish('arret');S.sheet=null}else{closeGame();S.scr='players'}},
-begin(){if(G().auto)awake();startNight()},
+son(){S.sonB=S.scr;S.scr='son';S.sheet=null;AU.pre=false;preload()},sonBack(){hush();AU.pre=false;S.scr=S.sonB||'cards'},sonStop(){hush();AU.pre=false},
+setV(v){S.opts.voice=v;if(!v){hush();return}const slow=setTimeout(()=>toast('Chargement de la voix…'),500);audio();Promise.all([loadIndex(),loadVoice(v)]).then(([,b])=>{clearTimeout(slow);if(S.scr==='son'&&S.opts.voice===v){if(b)say(['loups','voyante','nuit'][rnd(3)]);else{toast('Voix indisponible : voix du téléphone utilisée.');robot('Loups-garous, réveillez-vous.')}}})},
+setA(v){S.opts.amb=v;AU.pre=!!v;audio()},
+quit(){hush();if(G().night){finish('arret');S.sheet=null}else{closeGame();S.scr='players'}},
+begin(){if(G().auto){awake();say('accueil')}startNight()},
 menu(){S.sheet={k:G().auto?'amenu':'menu'}},sheet(v){S.sheet={k:v}},show(v){S.sheet={k:'show',v}},closeSheet(){S.sheet=null},snd(){S.opts.sound=!S.opts.sound},
 iam(v){const g=G(),t=g.phase==='tour'?g.tour:g.pass,k=t.q.indexOf(v);[t.q[t.i],t.q[k]]=[t.q[k],t.q[t.i]];t.who=true},notMe(){const g=G();(g.phase==='tour'?g.tour:g.pass).who=false},
-cGo(){awake();G().si=1;G().c={st:'sleep',at:Date.now()+5000,prev:''};say('La nuit tombe. Tout le village ferme les yeux.')},
-cOpen(){if(empty())return 0;G().c.st='op';G().sel=[]},cEnd(){cSleep()},voice(){say('Le village est prêt.');if(!canSay)toast('Ce navigateur ne sait pas parler.');return 0},
+cGo(){awake();G().si=1;G().c={st:'sleep',at:Date.now()+3000+say(G().night===1?'nuit1':'nuit','La nuit tombe. Tout le village ferme les yeux.'),prev:''}},
+cOpen(){if(empty())return 0;G().c.st='op';G().sel=[]},cEnd(){cSleep()},
 cOk(){const g=G(),st=cStep(),a=g.sel[0],bx=x=>`<div class="box mid" style="justify-items:center">${x}</div>`;let m='';
   if(st==='voyante'&&a)m=card(role(a),`<p><b>C’est la carte de ${nm(a)}.</b></p>`);
   if(st==='renard'&&a){const z=[a,...neigh(a)],y=z.some(i=>wolf(role(i)));m=bx(`<h3>${y?'Il y a un loup parmi eux':'Aucun loup parmi eux'}</h3><p>${z.map(nm).join(', ')}</p>${y?'':'<p>Tu as perdu ton flair.</p>'}`)}
@@ -613,7 +646,7 @@ document.addEventListener('contextmenu',e=>e.target.closest('#hold')&&e.preventD
 document.addEventListener('keydown',e=>{if(e.target.id==='hold'&&(e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat){shown=false;showCard(true)}}
   if(e.target.id==='pseudo'&&e.key==='Enter'){e.target.blur()}if(e.target.id==='sw'&&/Arrow(Left|Right)/.test(e.key)){e.preventDefault();A.sw(e.key==='ArrowLeft'?-1:1)}});
 document.addEventListener('keyup',()=>showCard(false));
-document.addEventListener('input',e=>{if(e.target.id==='pseudo'){S.form.name=e.target.value;save()}});
+document.addEventListener('input',e=>{if(/^vol[VA]$/.test(e.target.id)){S.opts[e.target.id]=+e.target.value;$('#'+e.target.id+'o').textContent=e.target.value+' %';mix();save();return}if(e.target.id==='pseudo'){S.form.name=e.target.value;save()}});
 document.addEventListener('change',e=>{if(e.target.type!=='file'||!e.target.files[0])return;const u=URL.createObjectURL(e.target.files[0]),im=new Image();
   im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(im.width,im.height);c.width=c.height=240;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,240,240);if(S.form){S.form.pic=c.toDataURL('image/jpeg',.78);render()}URL.revokeObjectURL(u)};
   im.onerror=()=>toast('Image illisible, essaie une autre photo.');im.src=u});

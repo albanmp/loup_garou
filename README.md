@@ -19,6 +19,8 @@ Après une première ouverture avec internet, le jeu fonctionne **hors ligne**.
 - **Sans meneur, isoloir** : tout le monde joue. Le téléphone reste à l'écart, et chacun va y jouer seul.
 - **Sans meneur, commando** : tout le monde joue. Le téléphone reste au milieu et appelle les rôles à voix haute. Seul le rôle appelé ouvre les yeux et vient jouer.
 
+Sans meneur, une voix raconte la partie. Quatre voix et six fonds sonores au choix (pluie, orage, rivière, feu de camp, forêt, tambours), avec un réglage d'intensité pour chacun. Le fond couvre les pas de ceux qui se lèvent la nuit.
+
 En cercle et à l'isoloir, chaque joueur répond à une question la nuit, avec ou sans pouvoir, pour que rien ne trahisse son rôle. Le jour, après un temps de réflexion réglable, le village indique qui est éliminé.
 
 ## Comment jouer avec un meneur
@@ -53,5 +55,9 @@ Les pseudos, les photos et la partie en cours sont enregistrés uniquement dans 
 ## Technique
 
 Tout tient dans `index.html` : HTML, CSS et JavaScript, sans dépendance ni étape de compilation. L'icône et `manifest.webmanifest` servent à l'ajout sur l'écran d'accueil. Les polices (licence SIL OFL) sont incluses dans `fonts/`, et `sw.js` met l'appli en cache pour le mode hors ligne. Si tu ajoutes un fichier, ajoute-le à la liste de `sw.js`. Pour lancer l'appli en local, il suffit d'ouvrir `index.html`.
+
+## Sons
+
+Les voix sont des **voix de synthèse**, générées avec [Supertonic 3](https://github.com/supertone-inc/supertonic) de Supertone. Les fonds sonores ont été créés par calcul pour ce projet. Les textes de la narration sont originaux.
 
 Projet personnel réalisé avec l'aide de Claude, inspiré du jeu de société traditionnel. Sans lien avec les éditeurs de jeux du commerce.
